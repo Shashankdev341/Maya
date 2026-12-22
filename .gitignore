@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+dist/
+build/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local runtime database & raw datasets
+*.db
+*.sqlite
+*.sqlite3
+backend/phishguard.db
+backend/data/raw/*.csv
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

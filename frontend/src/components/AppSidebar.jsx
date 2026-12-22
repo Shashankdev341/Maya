@@ -1,0 +1,57 @@
+import { Link, useLocation } from 'react-router-dom'
+import { LayoutDashboard, MailSearch, User } from 'lucide-react'
+import Logo from './Logo.jsx'
+
+export default function AppSidebar() {
+  const { pathname } = useLocation()
+
+  const navItems = [
+    { to: '/analyze', label: 'Email Analysis', icon: MailSearch },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  ]
+
+  return (
+    <aside className="flex w-full flex-col border-b border-[#E8E7DF] bg-[#202820] text-[#E8E7DF] md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+      <div className="flex items-center justify-between px-6 py-5 md:block md:border-b md:border-[#323C33]">
+        <Link to="/" className="focus:outline-none">
+          <Logo light />
+        </Link>
+        <p className="mt-1 hidden text-[11px] uppercase tracking-wider text-[#9AA59B] md:block">
+          Security Research Suite
+        </p>
+      </div>
+
+      <nav className="flex gap-2 px-4 py-3 md:flex-1 md:flex-col md:gap-1.5 md:py-6">
+        {navItems.map(({ to, label, icon: Icon }) => {
+          const active = pathname === to
+          return (
+            <Link
+              key={to}
+              to={to}
+              className={`flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-[#54745A] text-[#F6F5F0]'
+                  : 'text-[#C8CEC9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+              }`}
+            >
+              <Icon size={17} strokeWidth={1.8} />
+              <span>{label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+
+      <div className="hidden border-t border-[#323C33] px-5 py-4 md:block">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#3E4A3F] bg-[#2C362D] text-[#E8E7DF]">
+            <User size={16} strokeWidth={1.8} />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-[#F6F5F0]">Security Analyst</p>
+            <p className="truncate text-xs text-[#9AA59B]">Research Workspace</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}

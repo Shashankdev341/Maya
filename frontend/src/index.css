@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f6f5f0;
+  --color-ivory-card: #fcfbf8;
+  --color-charcoal: #202820;
+  --color-charcoal-soft: #434d44;
+  --color-forest: #54745a;
+  --color-forest-dark: #3f5944;
+  --color-amber-muted: #c58a4b;
+  --color-brick: #b85d50;
+  --color-stone: #e8e7df;
+  --color-stone-dark: #d5d3c8;
+
+  --font-heading: "Manrope", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f6f5f0;
+  color: #202820;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Manrope", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Blend off-white paper edges of hero illustration cleanly onto #F6F5F0 */
+.hero-illustration {
+  mix-blend-mode: multiply;
+}
+
+@keyframes phishguard-scan {
+  0% {
+    top: 10%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    top: 88%;
+    opacity: 0;
+  }
+}
+
+.scan-hairline {
+  animation: phishguard-scan 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes phishguard-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: phishguard-marquee 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-hairline,
+  .marquee-track {
+    animation: none !important;
+  }
+}
