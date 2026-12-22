@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
   BarChart3,
@@ -105,14 +105,15 @@ const RIBBON_ITEMS = [
   'Transparent Audit Trail',
 ]
 
-function Reveal({ children, delay = 0, y = 20, className = '' }) {
+function Reveal({ children, delay = 0, y = 14, className = '' }) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.65, delay, ease: EASE }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.55, delay, ease: EASE }}
       className={className}
+      style={{ willChange: 'transform, opacity' }}
     >
       {children}
     </motion.div>
@@ -120,14 +121,6 @@ function Reveal({ children, delay = 0, y = 20, className = '' }) {
 }
 
 export default function LandingPage() {
-  const heroRef = useRef(null)
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  })
-  const illustrationY = useTransform(scrollYProgress, [0, 1], [0, 44])
-  const illustrationScale = useTransform(scrollYProgress, [0, 1], [1, 0.96])
-
   const [signalIdx, setSignalIdx] = useState(0)
   useEffect(() => {
     const timer = setInterval(() => {
@@ -139,11 +132,11 @@ export default function LandingPage() {
   const activeSignal = INSPECTION_SIGNALS[signalIdx]
 
   return (
-    <div id="top" className="min-h-screen overflow-x-clip bg-[#F6F5F0] text-[#202820]">
+    <div id="top" className="min-h-screen bg-[#F6F5F0] text-[#202820]">
       <Navbar />
 
       {/* Hero Section */}
-      <section ref={heroRef} className="relative border-b border-[#E8E7DF]">
+      <section className="relative border-b border-[#E8E7DF]">
         {/* Very subtle architectural grid lines in top-right background */}
         <div
           aria-hidden="true"
@@ -236,13 +229,12 @@ export default function LandingPage() {
             </motion.div>
           </div>
 
-          {/* Right: Editorial Illustration + Subtle Architectural Inspection Sweep */}
+          {/* Right: Editorial Illustration + GPU-Composited Inspection Sweep */}
           <div className="lg:col-span-6">
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.85, delay: 0.16, ease: EASE }}
-              style={{ y: illustrationY, scale: illustrationScale }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
               className="relative"
             >
               <div className="relative overflow-hidden rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] p-4 shadow-[0_14px_38px_-24px_rgba(32,40,32,0.28)]">
@@ -252,17 +244,21 @@ export default function LandingPage() {
                 <span aria-hidden="true" className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-[#54745A]" />
                 <span aria-hidden="true" className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b-2 border-r-2 border-[#202820]" />
 
-                {/* Subtle vertical verification hairline sweep */}
-                <div
-                  aria-hidden="true"
-                  className="scan-hairline pointer-events-none absolute right-6 left-6 z-10 h-[1px] bg-gradient-to-r from-transparent via-[#54745A]/75 to-transparent"
-                />
+                {/* Subtle GPU-composited vertical verification hairline sweep */}
+                <div className="relative overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-2 inset-y-4 z-10 overflow-hidden"
+                  >
+                    <div className="scan-hairline h-[1px] w-full bg-gradient-to-r from-transparent via-[#54745A]/75 to-transparent" />
+                  </div>
 
-                <img
-                  src="/hero-envelope.jpg"
-                  alt="Minimalist email envelope sealed with a security shield representing phishing verification"
-                  className="hero-illustration relative z-0 mx-auto aspect-[4/3] w-full max-w-lg object-contain"
-                />
+                  <img
+                    src="/hero-envelope.jpg"
+                    alt="Minimalist email envelope sealed with a security shield representing phishing verification"
+                    className="hero-illustration relative z-0 mx-auto aspect-[4/3] w-full max-w-lg object-contain"
+                  />
+                </div>
 
                 {/* Quiet inspection-layer readout cycling through real analysis dimensions */}
                 <div className="mt-2 flex items-center justify-between border-t border-[#E8E7DF] pt-3">
@@ -441,7 +437,7 @@ export default function LandingPage() {
       {/* Final CTA */}
       <section className="py-20">
         <div className="mx-auto max-w-6xl px-6">
-          <Reveal y={22}>
+          <Reveal y={0}>
             <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-8 py-12 sm:flex-row sm:items-center sm:px-12">
               <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-1 bg-[#54745A]" />
               <div>

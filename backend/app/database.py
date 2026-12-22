@@ -37,4 +37,10 @@ def init_db() -> None:
 
 def get_db_dialect_label() -> str:
     """Return a clean label indicating the active database backend."""
-    return "PostgreSQL" if "postgresql" in DATABASE_URL.lower() else "SQLite (PostgreSQL-ready)"
+    from app.config import IS_VERCEL_EPHEMERAL_SQLITE
+
+    if "postgresql" in DATABASE_URL.lower():
+        return "PostgreSQL"
+    if IS_VERCEL_EPHEMERAL_SQLITE:
+        return "SQLite (/tmp ephemeral — set DATABASE_URL)"
+    return "SQLite (PostgreSQL-ready)"

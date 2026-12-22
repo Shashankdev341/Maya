@@ -20,9 +20,9 @@ def analyze_email(
     request: Request,
     db: Session = Depends(get_db),
 ) -> AnalysisResponse:
-    predictor = getattr(request.app.state, "predictor", None)
-    if predictor is None:
-        raise HTTPException(status_code=503, detail="ML model is not loaded.")
+    from app.main import ensure_initialized
+
+    predictor = ensure_initialized(request.app)
 
     result = predictor.predict(
         subject=payload.subject.strip(),

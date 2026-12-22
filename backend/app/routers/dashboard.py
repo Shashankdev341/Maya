@@ -79,7 +79,9 @@ def get_dashboard_stats(
         for day, counts in sorted(by_day.items())
     ]
 
-    predictor = getattr(request.app.state, "predictor", None)
+    from app.main import ensure_initialized
+
+    predictor = ensure_initialized(request.app)
     return DashboardStatsResponse(
         total_analyzed=total,
         phishing_count=phishing_count,

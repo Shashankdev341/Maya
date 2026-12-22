@@ -64,7 +64,7 @@ export default function AnalysisPage() {
     } catch (err) {
       setError(
         err.message ||
-          'Unable to reach the PhishGuard analysis API. Confirm the FastAPI backend is running on port 8000.'
+          'Unable to reach the PhishGuard analysis API. Please verify the backend service is available.'
       )
     } finally {
       setLoading(false)

@@ -14,10 +14,21 @@ from app.routers import analyze, dashboard
 from app.schemas import HealthResponse
 
 
+def ensure_initialized(app: FastAPI) -> PhishGuardPredictor:
+    """Ensure DB tables and predictor are ready (supports both lifespan & serverless cold starts)."""
+    if not getattr(app.state, "db_initialized", False):
+        init_db()
+        app.state.db_initialized = True
+    predictor = getattr(app.state, "predictor", None)
+    if predictor is None:
+        predictor = PhishGuardPredictor()
+        app.state.predictor = predictor
+    return predictor
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
-    app.state.predictor = PhishGuardPredictor()
+    ensure_initialized(app)
     yield
 
 
@@ -42,7 +53,7 @@ app.include_router(dashboard.router)
 
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
 def health_check() -> HealthResponse:
-    predictor = getattr(app.state, "predictor", None)
+    predictor = ensure_initialized(app)
     return HealthResponse(
         status="ok",
         database_backend=get_db_dialect_label(),

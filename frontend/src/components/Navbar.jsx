@@ -1,17 +1,12 @@
 import { Link } from 'react-router-dom'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion, useScroll } from 'framer-motion'
 import Logo from './Logo.jsx'
 
 export default function Navbar() {
   const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  })
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E8E7DF] bg-[#F6F5F0]/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-b border-[#E8E7DF] bg-[#F6F5F0]">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link to="/" className="transition-opacity hover:opacity-85 focus:outline-none">
           <Logo />
@@ -40,10 +35,10 @@ export default function Navbar() {
         </Link>
       </div>
 
-      {/* Subtle architectural scroll-progress hairline */}
+      {/* Direct scroll-linked hairline (no spring overshoot or top/bottom jitter) */}
       <motion.div
-        style={{ scaleX }}
-        className="h-[2px] origin-left bg-[#54745A]"
+        style={{ scaleX: scrollYProgress }}
+        className="h-[2px] origin-left bg-[#54745A] will-change-transform"
         aria-hidden="true"
       />
     </header>

@@ -60,7 +60,7 @@ export default function DashboardPage() {
     } catch (err) {
       setError(
         err.message ||
-          'Unable to load dashboard telemetry. Confirm the FastAPI backend is running on port 8000.'
+          'Unable to load dashboard telemetry. Please verify the backend service is available.'
       )
     } finally {
       setLoading(false)

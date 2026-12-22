@@ -21,13 +21,15 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  background-color: #f6f5f0;
+  overscroll-behavior-y: none;
 }
 
 body {
   background-color: #f6f5f0;
   color: #202820;
   font-family: "Inter", system-ui, sans-serif;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -42,7 +44,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @keyframes phishguard-scan {
   0% {
-    top: 10%;
+    transform: translate3d(0, 0, 0);
     opacity: 0;
   }
   12% {
@@ -52,27 +54,29 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0.65;
   }
   100% {
-    top: 88%;
+    transform: translate3d(0, 260px, 0);
     opacity: 0;
   }
 }
 
 .scan-hairline {
+  will-change: transform, opacity;
   animation: phishguard-scan 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes phishguard-marquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: phishguard-marquee 34s linear infinite;
 }
 
