@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import CORS_ORIGINS
 from app.database import get_db_dialect_label, init_db
 from app.ml.explainer import PhishGuardPredictor
-from app.routers import analyze, dashboard
+from app.routers import analyze, dashboard, multimodal
 from app.schemas import HealthResponse
 
 
@@ -49,6 +49,7 @@ app.add_middleware(
 
 app.include_router(analyze.router)
 app.include_router(dashboard.router)
+app.include_router(multimodal.router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
