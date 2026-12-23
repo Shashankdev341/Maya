@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { analyzeEmail } from '../api/client.js'
 import AppSidebar from '../components/AppSidebar.jsx'
+import MultimodalPanel from '../components/MultimodalPanel.jsx'
 import VerdictBadge from '../components/VerdictBadge.jsx'
 import RiskGauge from '../components/RiskGauge.jsx'
 import ShapChart from '../components/ShapChart.jsx'
@@ -28,6 +29,7 @@ Security Team`,
 }
 
 export default function AnalysisPage() {
+  const [mode, setMode] = useState('multimodal')
   const [subject, setSubject] = useState('')
   const [sender, setSender] = useState('')
   const [content, setContent] = useState('')
@@ -89,12 +91,42 @@ export default function AnalysisPage() {
         <div className="mx-auto max-w-5xl">
           {/* Header */}
           <div className="border-b border-[#E8E7DF] pb-5 sm:pb-6">
-            <h1 className="text-2xl font-bold text-[#202820] sm:text-3xl">Email Threat Analysis</h1>
+            <h1 className="text-2xl font-bold text-[#202820] sm:text-3xl">Multimodal Threat Analysis</h1>
             <p className="mt-2 text-sm text-[#434D44]">
-              Paste a suspicious email below and let our AI model analyse its authenticity.
+              Inspect email content, .eml files, URL intelligence, headers (SPF/DKIM/DMARC), and static website HTML.
             </p>
+            <div className="mt-4 inline-flex rounded-md border border-[#D5D3C8] bg-[#FCFBF8] p-1">
+              <button
+                type="button"
+                onClick={() => setMode('multimodal')}
+                className={`rounded-sm px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  mode === 'multimodal'
+                    ? 'bg-[#54745A] text-[#F6F5F0]'
+                    : 'text-[#434D44] hover:text-[#202820]'
+                }`}
+              >
+                Multimodal (Email + URL + Header + HTML)
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('email')}
+                className={`rounded-sm px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  mode === 'email'
+                    ? 'bg-[#54745A] text-[#F6F5F0]'
+                    : 'text-[#434D44] hover:text-[#202820]'
+                }`}
+              >
+                Quick Email (ML + SHAP)
+              </button>
+            </div>
           </div>
 
+          {mode === 'multimodal' ? (
+            <div className="mt-6 sm:mt-7">
+              <MultimodalPanel />
+            </div>
+          ) : (
+            <>
           {/* Input Section */}
           <form
             onSubmit={handleSubmit}
@@ -368,6 +400,8 @@ export default function AnalysisPage() {
                 </div>
               </div>
             </section>
+          )}
+            </>
           )}
         </div>
       </main>
