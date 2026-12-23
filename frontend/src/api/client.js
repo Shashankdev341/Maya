@@ -58,6 +58,26 @@ export function analyzeEmail({ subject, sender, content }, signal) {
   })
 }
 
+export function analyzeMultimodal(payload, signal) {
+  return request('/api/analyze/multimodal', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
+  })
+}
+
+export function analyzeEml(file, { url = '', htmlContent = '' } = {}, signal) {
+  const form = new FormData()
+  form.append('file', file)
+  if (url.trim()) form.append('url', url.trim())
+  if (htmlContent.trim()) form.append('html_content', htmlContent.trim())
+  return request('/api/analyze/eml', {
+    method: 'POST',
+    body: form,
+    signal,
+  })
+}
+
 export function fetchDashboardStats(signal) {
   return request('/api/dashboard/stats', { signal })
 }
