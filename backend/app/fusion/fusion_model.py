@@ -34,7 +34,8 @@ def run_multimodal_analysis(
     if not primary_url and email_res.available:
         urls = email_res.features.get("urls") or []
         if urls:
-            primary_url = str(urls[0])
+            first = urls[0]
+            primary_url = str(first["url"]) if isinstance(first, dict) else str(first)
     url_res = analyze_url(primary_url)
     html_res = analyze_html(html_content, page_url=primary_url or "")
     shot_res = analyze_screenshot(screenshot_bytes, ocr_text_override=ocr_text_override)
@@ -89,7 +90,7 @@ def run_multimodal_analysis(
         if prob >= THRESHOLD_PHISHING:
             verdict = "phishing"
             uncertainty = "low" if available_count >= 2 else "medium"
-        elif prob <= THRESHOLD_SUSPICIOUS and inconsistent_count == 0:
+        elif prob < THRESHOLD_SUSPICIOUS and inconsistent_count == 0:
             verdict = "legitimate"
             uncertainty = "low" if available_count >= 2 else "medium"
         else:

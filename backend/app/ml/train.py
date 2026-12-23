@@ -127,11 +127,12 @@ def train_and_save(save_dir: Path = MODELS_DIR) -> Dict[str, Any]:
     texts = []
     struct_rows = []
     for _, row in df.iterrows():
-        subj = str(row.get("subject", ""))
-        sender = str(row.get("sender", ""))
-        content = str(row.get("content", ""))
+        subj = str(row.get("subject", ""))[:500]
+        sender = str(row.get("sender", ""))[:320]
+        # Cap huge raw MIME/attachment bodies so regex extraction stays fast and bounded
+        content = str(row.get("content", ""))[:12000]
         feats, meta = extract_email_features(subj, sender, content)
-        texts.append(str(meta["plain_text"]))
+        texts.append(str(meta["plain_text"])[:8000])
         struct_rows.append(feats)
 
     y = df["label"].astype(int).to_numpy()

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
-  ExternalLink,
   FlaskConical,
+  Link2,
   Loader2,
   RotateCcw,
   ShieldCheck,
@@ -53,15 +53,18 @@ export default function AnalysisPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (content.trim().length < 5) {
-      setError('Please paste the email content (at least 5 characters) before running analysis.')
+      setResult(null)
+      setError('Please paste the email content (at least 5 non-whitespace characters) before running analysis.')
       return
     }
     setLoading(true)
     setError('')
+    setResult(null)
     try {
       const data = await analyzeEmail({ subject, sender, content })
       setResult(data)
     } catch (err) {
+      setResult(null)
       setError(
         err.message ||
           'Unable to reach the PhishGuard analysis API. Please verify the backend service is available.'
@@ -79,7 +82,7 @@ export default function AnalysisPage() {
         : 'border-t-4 border-t-[#54745A]'
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F6F5F0] md:flex-row">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F6F5F0] md:flex-row">
       <AppSidebar />
 
       <main className="min-w-0 flex-1 px-6 py-8 lg:px-12 lg:py-10">
@@ -103,15 +106,16 @@ export default function AnalysisPage() {
                   htmlFor="subject"
                   className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#434D44]"
                 >
-                  Email Subject <span className="font-normal normal-case text-[#7A837B]">(optional)</span>
+                  Email Subject <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
                 </label>
                 <input
                   id="subject"
                   type="text"
+                  maxLength={500}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="e.g. Urgent Account Verification"
-                  className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2.5 text-sm text-[#202820] placeholder-[#8A928B] focus:border-[#54745A] focus:outline-none"
+                  className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2.5 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
                 />
               </div>
 
@@ -120,15 +124,16 @@ export default function AnalysisPage() {
                   htmlFor="sender"
                   className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#434D44]"
                 >
-                  Sender Email <span className="font-normal normal-case text-[#7A837B]">(optional)</span>
+                  Sender Email <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
                 </label>
                 <input
                   id="sender"
                   type="text"
+                  maxLength={320}
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
                   placeholder="e.g. security@example-alert.xyz"
-                  className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2.5 text-sm text-[#202820] placeholder-[#8A928B] focus:border-[#54745A] focus:outline-none"
+                  className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2.5 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
                 />
               </div>
             </div>
@@ -143,20 +148,24 @@ export default function AnalysisPage() {
               <textarea
                 id="content"
                 rows={8}
+                maxLength={50000}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'analysis-error-alert' : undefined}
                 placeholder="Paste the full email body (plain text or HTML) here..."
-                className="w-full resize-y rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-3 text-sm leading-relaxed text-[#202820] placeholder-[#8A928B] focus:border-[#54745A] focus:outline-none"
+                className="w-full resize-y rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-3 text-sm leading-relaxed text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
               />
             </div>
 
             {error && (
               <div
+                id="analysis-error-alert"
                 role="alert"
                 className="mt-4 flex items-start gap-2.5 rounded-sm border border-[#B85D50]/40 bg-[#B85D50]/10 px-4 py-3 text-sm text-[#8F3C31]"
               >
                 <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                <span>{error}</span>
+                <span className="break-words">{error}</span>
               </div>
             )}
 
@@ -224,7 +233,7 @@ export default function AnalysisPage() {
                 <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] pb-5 sm:flex-row sm:items-start">
                   <div className="min-w-0">
                     <VerdictBadge classification={result.classification} />
-                    <h2 className="mt-3 text-2xl font-bold whitespace-nowrap text-[#202820]">
+                    <h2 className="mt-3 text-2xl font-bold text-[#202820] sm:whitespace-nowrap">
                       {result.label}
                     </h2>
                     <p className="mt-1 text-xs text-[#5E685F]">
@@ -233,11 +242,11 @@ export default function AnalysisPage() {
                   </div>
 
                   {result.detected_signals?.length > 0 && (
-                    <div className="flex max-w-sm flex-wrap gap-1.5 sm:justify-end">
+                    <div className="flex max-w-md flex-wrap gap-1.5 sm:justify-end">
                       {result.detected_signals.slice(0, 4).map((sig, idx) => (
                         <span
                           key={idx}
-                          className="rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] px-2.5 py-1 text-[11px] font-medium text-[#434D44]"
+                          className="break-words rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] px-2.5 py-1 text-[11px] font-medium text-[#434D44]"
                         >
                           {sig}
                         </span>
@@ -286,7 +295,7 @@ export default function AnalysisPage() {
                         return (
                           <span
                             key={t.token}
-                            className={`rounded-sm border px-2.5 py-1 text-xs font-medium ${
+                            className={`break-words rounded-sm border px-2.5 py-1 text-xs font-medium ${
                               risky
                                 ? 'border-[#B85D50]/35 bg-[#B85D50]/8 text-[#8F3C31]'
                                 : 'border-[#54745A]/35 bg-[#54745A]/10 text-[#3B5540]'
@@ -307,11 +316,11 @@ export default function AnalysisPage() {
 
               {/* D + E: Human-Readable Explanation & Recommended Action */}
               <div className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6">
                   <h3 className="text-base font-bold text-[#202820]">
                     Human-Readable Explanation
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#434D44]">
+                  <p className="mt-3 break-words text-sm leading-relaxed text-[#434D44]">
                     {result.explanation}
                   </p>
 
@@ -327,12 +336,12 @@ export default function AnalysisPage() {
                             className="rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] px-3 py-2 text-xs"
                           >
                             <div className="flex items-center gap-1.5 break-all font-medium text-[#202820]">
-                              <ExternalLink size={12} className="shrink-0 text-[#5E685F]" />
+                              <Link2 size={12} className="shrink-0 text-[#5E685F]" />
                               {u.url}
                             </div>
                             <p className="mt-1 text-[#5E685F]">
-                              Domain: <strong className="text-[#434D44]">{u.domain || 'unknown'}</strong> &middot;{' '}
-                              {u.risk_flags.join(', ')}
+                              Domain: <strong className="text-[#434D44]">{u.domain || 'unknown'}</strong>
+                              {u.risk_flags?.length ? ` · ${u.risk_flags.join(', ')}` : ''}
                             </p>
                           </div>
                         ))}
@@ -341,13 +350,13 @@ export default function AnalysisPage() {
                   )}
                 </div>
 
-                <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6">
                   <h3 className="text-base font-bold text-[#202820]">
                     Recommended Action
                   </h3>
                   <ul className="mt-3 space-y-2.5">
                     {result.recommendations?.map((rec, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm leading-relaxed text-[#434D44]">
+                      <li key={idx} className="flex items-start gap-2.5 break-words text-sm leading-relaxed text-[#434D44]">
                         <CheckCircle2
                           size={16}
                           className="mt-0.5 shrink-0 text-[#54745A]"

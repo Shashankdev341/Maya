@@ -11,7 +11,7 @@ import tldextract
 
 from app.schemas_multimodal import EvidenceItem, ModalityResult
 
-_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=())
+_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=False)
 _SUSPICIOUS_JS_PATTERNS = (
     r"\beval\s*\(",
     r"\bdocument\.write\s*\(",
@@ -24,7 +24,11 @@ _SUSPICIOUS_JS_PATTERNS = (
 def _reg_domain(url_or_host: str) -> str:
     if not url_or_host:
         return ""
-    parsed = urlparse(url_or_host if "://" in url_or_host else f"http://{url_or_host}")
+    target = url_or_host if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url_or_host) else f"http://{url_or_host}"
+    try:
+        parsed = urlparse(target)
+    except ValueError:
+        return ""
     host = (parsed.hostname or "").lower()
     if not host:
         return ""

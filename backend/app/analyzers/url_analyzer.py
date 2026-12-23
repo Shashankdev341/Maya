@@ -12,7 +12,7 @@ import tldextract
 from app.ml.features import SUSPICIOUS_TLDS, URL_SHORTENERS
 from app.schemas_multimodal import EvidenceItem, ModalityResult
 
-_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=())
+_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=False)
 _SUSPICIOUS_TOKENS = (
     "login", "signin", "verify", "account", "secure", "update", "confirm", "password", "billing", "wallet",
 )
@@ -38,8 +38,19 @@ def analyze_url(url: str | None) -> ModalityResult:
         )
 
     raw = url.strip()
-    parsed = urlparse(raw if "://" in raw else f"http://{raw}")
-    host = (parsed.hostname or "").lower()
+    target = raw if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", raw) else f"http://{raw}"
+    try:
+        parsed = urlparse(target)
+        host = (parsed.hostname or "").lower()
+    except ValueError as exc:
+        return ModalityResult(
+            module="url_analyzer",
+            status="failed",
+            verdict="uncertain",
+            available=False,
+            error=str(exc),
+            model_version="url-heuristic-v1",
+        )
     ext = _EXTRACTOR(host)
     registrable_domain = f"{ext.domain}.{ext.suffix}".lower() if ext.domain and ext.suffix else host
     subdomain_count = len([p for p in ext.subdomain.split(".") if p]) if ext.subdomain else 0
@@ -50,7 +61,8 @@ def analyze_url(url: str | None) -> ModalityResult:
     token_hits = [tok for tok in _SUSPICIOUS_TOKENS if tok in raw.lower()]
     is_https = parsed.scheme.lower() == "https"
     is_shortener = registrable_domain in URL_SHORTENERS
-    suspicious_tld = ext.suffix.lower() in SUSPICIOUS_TLDS if ext.suffix else False
+    tld_last = ext.suffix.split(".")[-1].lower() if ext.suffix else ""
+    suspicious_tld = tld_last in SUSPICIOUS_TLDS if tld_last else False
 
     features = {
         "url": raw,

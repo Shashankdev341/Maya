@@ -42,7 +42,7 @@ export default function RiskGauge({ riskScore, modelProbability, classification 
         </div>
       </div>
 
-      <div className="flex-1 space-y-3">
+      <div className="w-full min-w-0 flex-1 space-y-3">
         <div>
           <div className="flex items-center justify-between text-xs font-medium text-[#434D44]">
             <span>Composite Risk Score</span>

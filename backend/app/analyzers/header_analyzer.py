@@ -10,7 +10,7 @@ import tldextract
 
 from app.schemas_multimodal import EvidenceItem, ModalityResult
 
-_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=())
+_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=False)
 _AUTH_TOKEN_RE = re.compile(r"\b(spf|dkim|dmarc)\s*=\s*([a-z]+)", re.IGNORECASE)
 
 

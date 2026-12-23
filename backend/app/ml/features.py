@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 import tldextract
 
-_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=())
+_EXTRACTOR = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=False)
 
 SUSPICIOUS_TLDS = {
     "xyz", "top", "zip", "click", "tk", "ml", "ga", "cf", "gq",
@@ -243,7 +243,10 @@ def _registrable_domain(raw_url_or_domain: str) -> str:
     u = _normalize_url(raw_url_or_domain)
     if not u:
         return ""
-    host = (urlparse(u).hostname or "").lower().strip(".")
+    try:
+        host = (urlparse(u).hostname or "").lower().strip(".")
+    except ValueError:
+        return ""
     if not host or _is_ip_host(host):
         return host
     ext = _EXTRACTOR(host)
@@ -258,10 +261,14 @@ def _shannon_entropy(text: str) -> float:
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 
 
-def _extract_matches(text: str, patterns: List[str]) -> List[str]:
+def _extract_matches(text: str, patterns: List[str], skip_negated: bool = False) -> List[str]:
     hits: List[str] = []
     for pat in patterns:
         for m in re.finditer(pat, text, flags=re.IGNORECASE):
+            if skip_negated:
+                prefix = text[max(0, m.start() - 28):m.start()].lower()
+                if re.search(r"\b(?:no|never|not|don't|do not|without)\b[^.!?\n]{0,20}$", prefix):
+                    continue
             token = m.group(0).strip().lower()
             if token not in hits:
                 hits.append(token)
@@ -271,7 +278,15 @@ def _extract_matches(text: str, patterns: List[str]) -> List[str]:
 def analyze_single_url(raw_url: str) -> Tuple[float, Dict[str, object]]:
     """Score one URL strictly offline (0..10 scale) and collect readable risk flags."""
     url = _normalize_url(raw_url)
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return 3.5, {
+            "url": url,
+            "domain": "",
+            "is_obfuscated": True,
+            "risk_flags": ["Malformed URL syntax (possible obfuscation)"],
+        }
     host = (parsed.hostname or "").lower().strip(".")
     path_query = f"{parsed.path or ''}?{parsed.query or ''}".lower()
     scheme = (parsed.scheme or "").lower()
@@ -393,7 +408,7 @@ def extract_email_features(subject: str = "", sender: str = "", content: str = "
     plain_text = f"{plain_subject}\n{plain_body}".strip()
 
     urgency_hits = _extract_matches(plain_text, URGENCY_PATTERNS)
-    cred_hits = _extract_matches(plain_text, CREDENTIAL_PATTERNS)
+    cred_hits = _extract_matches(plain_text, CREDENTIAL_PATTERNS, skip_negated=True)
     kw_hits = _extract_matches(plain_text, SUSPICIOUS_KEYWORD_PATTERNS)
     threat_hits = _extract_matches(plain_text, THREAT_REWARD_PATTERNS)
     greet_hits = _extract_matches(plain_text, GENERIC_GREETING_PATTERNS)
@@ -456,6 +471,12 @@ def extract_email_features(subject: str = "", sender: str = "", content: str = "
         "url_count": float(len(urls)),
     }
 
+    is_trusted_institutional = bool(
+        sender_dom
+        and re.search(r"\.(?:edu|ac\.[a-z]{2}|gov|gov\.[a-z]{2}|nic\.in)$", sender_dom)
+        and sender_risk == 0.0
+    )
+
     metadata: Dict[str, object] = {
         "plain_text": plain_text,
         "urgency_hits": urgency_hits,
@@ -465,6 +486,7 @@ def extract_email_features(subject: str = "", sender: str = "", content: str = "
         "greeting_hits": greet_hits,
         "sender_domain": sender_dom,
         "sender_reasons": sender_reasons,
+        "is_trusted_institutional": is_trusted_institutional,
         "href_mismatches": mismatches,
         "extracted_urls": url_infos,
     }

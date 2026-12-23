@@ -1,0 +1,27 @@
+# Raw datasets & local runtime databases
+backend/data/raw/
+backend/*.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Tests & caches
+backend/tests/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Frontend dependencies & build outputs
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Secrets & logs
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

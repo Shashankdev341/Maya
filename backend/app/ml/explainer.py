@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
 
 import joblib
 import numpy as np
-import pandas as pd
 import shap
 
 from app.config import MODELS_DIR, THRESHOLD_PHISHING, THRESHOLD_SUSPICIOUS
@@ -17,7 +17,6 @@ from app.ml.features import (
     META_FEATURE_NAMES,
     extract_email_features,
 )
-from app.ml.train import train_and_save
 
 
 class PhishGuardPredictor:
@@ -27,6 +26,12 @@ class PhishGuardPredictor:
         self.models_dir = models_dir
         bundle_path = models_dir / "phishguard_bundle.joblib"
         if not bundle_path.exists():
+            if os.getenv("VERCEL"):
+                raise FileNotFoundError(
+                    f"Pre-trained model bundle not found at {bundle_path}. Commit backend/models/phishguard_bundle.joblib before deploying."
+                )
+            from app.ml.train import train_and_save
+
             train_and_save(models_dir)
 
         self.bundle = joblib.load(bundle_path)
@@ -175,7 +180,7 @@ class PhishGuardPredictor:
         nlp_prob = float(self.nlp_model.predict_proba(X_tfidf)[0, 1])
         features["nlp_text_probability"] = round(nlp_prob, 4)
 
-        X_meta = pd.DataFrame([[features[n] for n in META_FEATURE_NAMES]], columns=META_FEATURE_NAMES)
+        X_meta = np.array([[features[n] for n in META_FEATURE_NAMES]], dtype=float)
         model_prob = float(self.calibrated_meta.predict_proba(X_meta)[0, 1])
 
         shap_raw = self.explainer.shap_values(X_meta)
@@ -200,10 +205,50 @@ class PhishGuardPredictor:
             )
         shap_items.sort(key=lambda x: abs(float(x["shap_value"])), reverse=True)
 
-        # Classification using calibrated dual thresholds + link mismatch safeguard
-        if model_prob >= THRESHOLD_PHISHING or (features["link_mismatch_flag"] > 0 and model_prob >= 0.45):
+        # Count concrete corroborating phishing evidence beyond raw bag-of-words NLP score.
+        # Prevents older corpora (CEAS_08 / SpamAssassin) from causing false-positive PHISHING verdicts
+        # on modern legitimate surveys, university notices, or SaaS login notifications.
+        has_corroborating_risk = any(
+            [
+                features["urgency_score"] > 0,
+                features["credential_request_score"] > 0,
+                features["suspicious_url_score"] >= 2.0,
+                features["sender_reputation_risk"] >= 2.0,
+                features["link_mismatch_flag"] > 0,
+                features["threat_lure_score"] > 0,
+                features["obfuscated_url_flag"] > 0,
+            ]
+        )
+        is_trusted_inst = bool(meta.get("is_trusted_institutional"))
+        nlp_only_spike = (model_prob >= THRESHOLD_SUSPICIOUS) and not has_corroborating_risk
+
+        # Classification using calibrated dual thresholds + evidence safeguard
+        if model_prob >= THRESHOLD_PHISHING and has_corroborating_risk:
+            # A shortened URL alone on an academic/gov domain or low-risk text shouldn't be hard PHISHING
+            only_shortener = (
+                features["obfuscated_url_flag"] > 0
+                and features["urgency_score"] == 0
+                and features["credential_request_score"] == 0
+                and features["sender_reputation_risk"] == 0
+                and features["link_mismatch_flag"] == 0
+                and features["threat_lure_score"] == 0
+                and features["suspicious_url_score"] < 4.5
+            )
+            if only_shortener:
+                classification = "SUSPICIOUS"
+                label = "SUSPICIOUS EMAIL"
+            else:
+                classification = "PHISHING"
+                label = "PHISHING DETECTED"
+        elif features["link_mismatch_flag"] > 0 and model_prob >= 0.45:
             classification = "PHISHING"
             label = "PHISHING DETECTED"
+        elif is_trusted_inst and not has_corroborating_risk:
+            classification = "LEGITIMATE"
+            label = "LEGITIMATE EMAIL"
+        elif nlp_only_spike:
+            classification = "SUSPICIOUS"
+            label = "SUSPICIOUS EMAIL"
         elif model_prob >= THRESHOLD_SUSPICIOUS or features["suspicious_url_score"] >= 3.5 or features["obfuscated_url_flag"] > 0:
             classification = "SUSPICIOUS"
             label = "SUSPICIOUS EMAIL"
@@ -212,7 +257,24 @@ class PhishGuardPredictor:
             label = "LEGITIMATE EMAIL"
 
         risk_score = self._compute_composite_risk_score(model_prob, features)
+        if not has_corroborating_risk and classification == "LEGITIMATE":
+            risk_score = min(risk_score, 22)
+        elif nlp_only_spike and classification == "SUSPICIOUS":
+            risk_score = min(risk_score, 48)
+
         explanation = self._build_explanation(classification, model_prob, shap_items, meta, features)
+        if nlp_only_spike:
+            inst_note = (
+                f" Sender domain '{meta['sender_domain']}' belongs to a verified academic/government TLD."
+                if is_trusted_inst
+                else ""
+            )
+            explanation = (
+                f"No concrete phishing indicators (urgency, credential requests, suspicious URLs, sender risk, "
+                f"or link mismatches) were found.{inst_note} Although the bag-of-words text model scored "
+                f"{model_prob * 100:.1f}% due to generic phrases common in older spam corpora, the verdict "
+                f"was kept at {classification} to avoid a false positive."
+            )
         recommendations = self._build_recommendations(classification, features)
         top_tokens = self._top_tokens(plain_text)
 

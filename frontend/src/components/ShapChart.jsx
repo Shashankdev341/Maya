@@ -75,8 +75,8 @@ export default function ShapChart({ contributions = [] }) {
             <YAxis
               type="category"
               dataKey="feature"
-              width={142}
-              tick={{ fill: '#202820', fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+              width={126}
+              tick={{ fill: '#202820', fontSize: 11, fontFamily: 'Inter, sans-serif' }}
               axisLine={{ stroke: '#D5D3C8' }}
               tickLine={false}
             />

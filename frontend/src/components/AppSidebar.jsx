@@ -11,9 +11,12 @@ export default function AppSidebar() {
   ]
 
   return (
-    <aside className="flex w-full flex-col border-b border-[#E8E7DF] bg-[#202820] text-[#E8E7DF] md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+    <aside className="flex w-full flex-col border-b border-[#E8E7DF] bg-[#202820] text-[#E8E7DF] md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:self-start md:border-b-0 md:border-r">
       <div className="flex items-center justify-between px-6 py-5 md:block md:border-b md:border-[#323C33]">
-        <Link to="/" className="focus:outline-none">
+        <Link
+          to="/"
+          className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#54745A]"
+        >
           <Logo light />
         </Link>
         <p className="mt-1 hidden text-[11px] uppercase tracking-wider text-[#9AA59B] md:block">

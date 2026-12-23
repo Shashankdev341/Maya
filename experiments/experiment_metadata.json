@@ -1,0 +1,9 @@
+{
+  "dataset_source": "real_csv:CEAS_08.csv,Nazario.csv,SpamAssasin.csv",
+  "seed": 42,
+  "train_samples": 19247,
+  "test_samples": 5753,
+  "unique_train_domains": 8469,
+  "unique_test_domains": 2823,
+  "domain_overlap": 0
+}

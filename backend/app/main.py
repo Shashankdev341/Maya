@@ -54,11 +54,20 @@ app.include_router(multimodal.router)
 
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
 def health_check() -> HealthResponse:
-    predictor = ensure_initialized(app)
-    return HealthResponse(
-        status="ok",
-        database_backend=get_db_dialect_label(),
-        model_loaded=predictor is not None,
-        model_backend=predictor.backend_label if predictor else "unloaded",
-        model_source=predictor.source if predictor else "unloaded",
-    )
+    try:
+        predictor = ensure_initialized(app)
+        return HealthResponse(
+            status="ok",
+            database_backend=get_db_dialect_label(),
+            model_loaded=predictor is not None,
+            model_backend=predictor.backend_label if predictor else "unloaded",
+            model_source=predictor.source if predictor else "unloaded",
+        )
+    except Exception as exc:
+        return HealthResponse(
+            status=f"degraded: {type(exc).__name__}",
+            database_backend=get_db_dialect_label(),
+            model_loaded=getattr(app.state, "predictor", None) is not None,
+            model_backend="unavailable",
+            model_source="unavailable",
+        )

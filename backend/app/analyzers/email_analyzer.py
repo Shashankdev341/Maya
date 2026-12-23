@@ -10,16 +10,23 @@ from app.ml.features import extract_email_features
 from app.schemas_multimodal import EvidenceItem, ModalityResult
 
 
+def _safe_str(val: object) -> str:
+    try:
+        return str(val or "")
+    except Exception:
+        return ""
+
+
 def parse_eml_bytes(raw_bytes: bytes) -> Dict[str, object]:
     """Safely parse RFC-5322 .eml bytes without executing attachments."""
     msg = BytesParser(policy=policy.default).parsebytes(raw_bytes)
-    subject = str(msg.get("Subject", "") or "")
-    sender = str(msg.get("From", "") or "")
-    recipients = [str(v) for v in (msg.get_all("To") or [])]
+    subject = _safe_str(msg.get("Subject", ""))
+    sender = _safe_str(msg.get("From", ""))
+    recipients = [_safe_str(v) for v in (msg.get_all("To") or [])]
 
     headers: Dict[str, List[str]] = {}
     for key in msg.keys():
-        headers.setdefault(key.lower(), []).extend([str(v) for v in msg.get_all(key, [])])
+        headers.setdefault(key.lower(), []).extend([_safe_str(v) for v in (msg.get_all(key) or [])])
 
     plain_parts: List[str] = []
     html_parts: List[str] = []
@@ -120,7 +127,15 @@ def analyze_email(subject: str = "", sender: str = "", content: str = "") -> Mod
         probability_phishing=None,
         calibration_applied=False,
         evidence=evidence,
-        features={**features, "urls": meta.get("urls", []), "sender_domain": meta.get("sender_domain", "")},
+        features={
+            **features,
+            "urls": [
+                item["url"] if isinstance(item, dict) else str(item)
+                for item in (meta.get("extracted_urls") or meta.get("urls") or [])
+                if (isinstance(item, dict) and item.get("url")) or isinstance(item, str)
+            ],
+            "sender_domain": meta.get("sender_domain", ""),
+        },
         available=True,
         model_version="email-features-v1",
     )

@@ -61,7 +61,7 @@ def get_dashboard_stats(
     request: Request,
     db: Session = Depends(get_db),
 ) -> DashboardStatsResponse:
-    records = db.query(AnalysisRecord).all()
+    records = db.query(AnalysisRecord.classification, AnalysisRecord.created_at).all()
     total = len(records)
     phishing_count = sum(1 for r in records if r.classification == "PHISHING")
     legitimate_count = sum(1 for r in records if r.classification == "LEGITIMATE")
@@ -72,7 +72,9 @@ def get_dashboard_stats(
         dt = r.created_at if r.created_at.tzinfo is not None else r.created_at.replace(tzinfo=timezone.utc)
         day = dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
         by_day[day]["total"] += 1
-        by_day[day][r.classification.lower()] += 1
+        cls_key = r.classification.lower()
+        if cls_key in by_day[day]:
+            by_day[day][cls_key] += 1
 
     activity = [
         DailyActivityPoint(date=day, **counts)
@@ -97,28 +99,39 @@ def get_dashboard_stats(
 
 @router.get("/analyses", response_model=List[AnalysisSummary])
 def list_analyses(
+    request: Request,
     search: Optional[str] = Query(default=None),
     classification: Optional[str] = Query(default=None),
     date_filter: Optional[str] = Query(default=None, description="all | today | 7d | 30d"),
     limit: int = Query(default=100, ge=1, le=500),
     db: Session = Depends(get_db),
 ) -> List[AnalysisSummary]:
+    from app.main import ensure_initialized
+
+    ensure_initialized(request.app)
     query = db.query(AnalysisRecord)
 
     if search and search.strip():
-        pattern = f"%{search.strip()}%"
+        escaped = search.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         query = query.filter(
             or_(
-                AnalysisRecord.subject.ilike(pattern),
-                AnalysisRecord.sender.ilike(pattern),
-                AnalysisRecord.content.ilike(pattern),
+                AnalysisRecord.subject.ilike(pattern, escape="\\"),
+                AnalysisRecord.sender.ilike(pattern, escape="\\"),
+                AnalysisRecord.content.ilike(pattern, escape="\\"),
             )
         )
 
-    if classification and classification.upper() in {"PHISHING", "LEGITIMATE", "SUSPICIOUS"}:
-        query = query.filter(AnalysisRecord.classification == classification.upper())
+    if classification:
+        cls_up = classification.upper()
+        if cls_up not in {"PHISHING", "LEGITIMATE", "SUSPICIOUS", "ALL"}:
+            raise HTTPException(status_code=422, detail="Invalid classification filter.")
+        if cls_up != "ALL":
+            query = query.filter(AnalysisRecord.classification == cls_up)
 
     if date_filter and date_filter != "all":
+        if date_filter not in {"today", "7d", "30d"}:
+            raise HTTPException(status_code=422, detail="Invalid date_filter value.")
         now = datetime.now(timezone.utc)
         if date_filter == "today":
             cutoff = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -144,7 +157,10 @@ def list_analyses(
 
 
 @router.get("/analyses/{record_id}", response_model=AnalysisResponse)
-def get_analysis_detail(record_id: int, db: Session = Depends(get_db)) -> AnalysisResponse:
+def get_analysis_detail(record_id: int, request: Request, db: Session = Depends(get_db)) -> AnalysisResponse:
+    from app.main import ensure_initialized
+
+    ensure_initialized(request.app)
     record = db.query(AnalysisRecord).filter(AnalysisRecord.id == record_id).first()
     if record is None:
         raise HTTPException(status_code=404, detail="Analysis record not found.")
@@ -152,7 +168,10 @@ def get_analysis_detail(record_id: int, db: Session = Depends(get_db)) -> Analys
 
 
 @router.delete("/analyses/{record_id}")
-def delete_analysis(record_id: int, db: Session = Depends(get_db)) -> dict[str, str]:
+def delete_analysis(record_id: int, request: Request, db: Session = Depends(get_db)) -> dict[str, str]:
+    from app.main import ensure_initialized
+
+    ensure_initialized(request.app)
     record = db.query(AnalysisRecord).filter(AnalysisRecord.id == record_id).first()
     if record is None:
         raise HTTPException(status_code=404, detail="Analysis record not found.")

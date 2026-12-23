@@ -69,11 +69,11 @@ def run(output_dir: Path, seed: int = 42) -> None:
 
     for _, row in df.iterrows():
         feats, meta = extract_email_features(
-            str(row.get("subject", "")),
-            str(row.get("sender", "")),
-            str(row.get("content", "")),
+            str(row.get("subject", ""))[:500],
+            str(row.get("sender", ""))[:320],
+            str(row.get("content", ""))[:12000],
         )
-        texts.append(str(meta.get("plain_text", "")))
+        texts.append(str(meta.get("plain_text", ""))[:8000])
         domains.append(str(meta.get("sender_domain", "") or "unknown_domain"))
         struct_rows.append(feats)
 

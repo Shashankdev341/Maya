@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
@@ -45,56 +45,104 @@ export default function DashboardPage() {
   const [classification, setClassification] = useState('ALL')
   const [dateFilter, setDateFilter] = useState('all')
   const [loading, setLoading] = useState(true)
+  const [filtering, setFiltering] = useState(false)
   const [error, setError] = useState('')
   const [selectedDetail, setSelectedDetail] = useState(null)
+  const [detailLoadingId, setDetailLoadingId] = useState(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const hasMountedRef = useRef(false)
 
-  const loadData = async (s = search, c = classification, d = dateFilter) => {
-    setError('')
-    try {
-      const [statsRes, listRes] = await Promise.all([
-        fetchDashboardStats(),
-        fetchAnalyses({ search: s, classification: c, dateFilter: d }),
-      ])
-      setStats(statsRes)
-      setRecords(listRes)
-    } catch (err) {
-      setError(
-        err.message ||
-          'Unable to load dashboard telemetry. Please verify the backend service is available.'
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    loadData()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const refreshStats = useCallback(async (signal) => {
+    const statsRes = await fetchDashboardStats(signal)
+    setStats(statsRes)
+    return statsRes
   }, [])
 
+  // Initial load: fetch stats + analyses exactly once (no duplicate mount call)
   useEffect(() => {
-    const timer = setTimeout(() => {
-      loadData(search, classification, dateFilter)
-    }, 200)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const controller = new AbortController()
+    ;(async () => {
+      setError('')
+      try {
+        const [statsRes, listRes] = await Promise.all([
+          fetchDashboardStats(controller.signal),
+          fetchAnalyses({ search: '', classification: 'ALL', dateFilter: 'all' }, controller.signal),
+        ])
+        setStats(statsRes)
+        setRecords(listRes)
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(
+            err.message ||
+              'Unable to load dashboard telemetry. Please verify the backend service is available.'
+          )
+        }
+      } finally {
+        setLoading(false)
+      }
+    })()
+    return () => controller.abort()
+  }, [])
+
+  // Debounced filter/search updates with AbortController (skips initial mount)
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true
+      return undefined
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      setFiltering(true)
+      setError('')
+      try {
+        const listRes = await fetchAnalyses(
+          { search, classification, dateFilter },
+          controller.signal
+        )
+        setRecords(listRes)
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'Could not refresh analysis records.')
+        }
+      } finally {
+        setFiltering(false)
+      }
+    }, 220)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [search, classification, dateFilter])
 
   const handleViewDetails = async (id) => {
+    setDetailLoadingId(id)
+    setError('')
     try {
       const detail = await fetchAnalysisDetail(id)
       setSelectedDetail(detail)
     } catch (err) {
       setError(err.message || 'Could not load analysis details.')
+    } finally {
+      setDetailLoadingId(null)
     }
   }
 
-  const handleDelete = async (id) => {
+  const handleConfirmDelete = async (id) => {
+    setDeletingId(id)
+    setError('')
     try {
       await deleteAnalysis(id)
-      loadData(search, classification, dateFilter)
+      setConfirmDeleteId(null)
+      const [, listRes] = await Promise.all([
+        refreshStats(),
+        fetchAnalyses({ search, classification, dateFilter }),
+      ])
+      setRecords(listRes)
     } catch (err) {
       setError(err.message || 'Could not delete record.')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -108,10 +156,10 @@ export default function DashboardPage() {
     : []
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F6F5F0] md:flex-row">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F6F5F0] md:flex-row">
       <AppSidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 lg:px-12 lg:py-10">
+      <main className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl">
           {/* Header */}
           <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] pb-6 sm:flex-row sm:items-end">
@@ -140,7 +188,7 @@ export default function DashboardPage() {
               className="mt-6 flex items-start gap-2.5 rounded-sm border border-[#B85D50]/40 bg-[#B85D50]/10 px-4 py-3 text-sm text-[#8F3C31]"
             >
               <AlertCircle size={17} className="mt-0.5 shrink-0" />
-              <span>{error}</span>
+              <span className="break-words">{error}</span>
             </div>
           )}
 
@@ -149,48 +197,64 @@ export default function DashboardPage() {
               <Loader2 size={20} className="mr-2 animate-spin text-[#54745A]" />
               Loading dashboard data...
             </div>
+          ) : !stats ? (
+            <div className="mt-8 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-6 py-12 text-center">
+              <p className="font-[Manrope] text-base font-bold text-[#202820]">
+                Dashboard data unavailable
+              </p>
+              <p className="mt-1.5 text-sm text-[#5E685F]">
+                Unable to retrieve stored security metrics right now.
+              </p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-5 inline-flex items-center rounded-md bg-[#54745A] px-4 py-2 text-sm font-medium text-[#F6F5F0] hover:bg-[#3F5944]"
+              >
+                Retry
+              </button>
+            </div>
           ) : (
             <>
               {/* Statistics Cards */}
               <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
                     Total Emails Analysed
                   </p>
                   <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#202820]">
-                    {stats?.total_analyzed ?? 0}
+                    {stats.total_analyzed}
                   </p>
                 </div>
 
-                <div className="rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#B85D50] bg-[#FCFBF8] p-5">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#B85D50] bg-[#FCFBF8] p-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
                     Phishing Detected
                   </p>
                   <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#B85D50]">
-                    {stats?.phishing_count ?? 0}
+                    {stats.phishing_count}
                   </p>
                 </div>
 
-                <div className="rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#54745A] bg-[#FCFBF8] p-5">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#54745A] bg-[#FCFBF8] p-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
                     Legitimate Emails
                   </p>
                   <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#54745A]">
-                    {stats?.legitimate_count ?? 0}
+                    {stats.legitimate_count}
                   </p>
                 </div>
 
-                <div className="rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#C58A4B] bg-[#FCFBF8] p-5">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#C58A4B] bg-[#FCFBF8] p-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
                     Suspicious Emails
                   </p>
                   <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#C58A4B]">
-                    {stats?.suspicious_count ?? 0}
+                    {stats.suspicious_count}
                   </p>
                 </div>
               </div>
 
-              {/* Clean Empty State if 0 records exist */}
+              {/* Clean Empty State only when backend confirms 0 records */}
               {total === 0 ? (
                 <div className="mt-8 rounded-sm border border-dashed border-[#D5D3C8] bg-[#FCFBF8] px-6 py-16 text-center">
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] text-[#54745A]">
@@ -214,7 +278,7 @@ export default function DashboardPage() {
                 <>
                   {/* Charts Row */}
                   <div className="mt-7 grid gap-6 lg:grid-cols-12">
-                    <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-7">
+                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-7">
                       <h2 className="text-base font-bold text-[#202820]">Detection Activity</h2>
                       <p className="mt-1 text-xs text-[#5E685F]">Daily email analyses grouped by outcome</p>
                       <div className="mt-4 h-[260px] w-full">
@@ -248,7 +312,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-5">
+                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-5">
                       <h2 className="text-base font-bold text-[#202820]">Threat Distribution</h2>
                       <p className="mt-1 text-xs text-[#5E685F]">Breakdown across stored records</p>
                       <div className="mt-4 h-[260px] w-full">
@@ -282,19 +346,23 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Recent Analysis Table */}
-                  <div className="mt-7 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8]">
+                  <div className="mt-7 min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8]">
                     <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] p-5 lg:flex-row lg:items-center">
-                      <h2 className="text-base font-bold text-[#202820]">Recent Analysis</h2>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-base font-bold text-[#202820]">Recent Analysis</h2>
+                        {filtering && <Loader2 size={14} className="animate-spin text-[#54745A]" />}
+                      </div>
 
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="relative">
-                          <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#7A837B]" />
+                          <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5E685F]" />
                           <input
                             type="text"
+                            aria-label="Search email subject, sender, or content"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search subject or sender..."
-                            className="w-56 rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] py-1.5 pr-3 pl-8 text-xs text-[#202820] placeholder-[#8A928B] focus:border-[#54745A] focus:outline-none"
+                            placeholder="Search subject, sender, body..."
+                            className="w-56 rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] py-1.5 pr-3 pl-8 text-xs text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
                           />
                         </div>
 
@@ -324,61 +392,87 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="max-w-full overflow-x-auto">
-                      <table className="w-full min-w-[660px] border-collapse text-left text-sm">
+                    <div className="w-full overflow-x-auto">
+                      <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                         <thead>
                           <tr className="border-b border-[#E8E7DF] bg-[#F6F5F0] text-[11px] font-semibold uppercase tracking-wider text-[#5E685F]">
-                            <th className="px-5 py-3">Email Subject</th>
-                            <th className="px-5 py-3">Sender</th>
-                            <th className="px-5 py-3">Classification</th>
-                            <th className="px-5 py-3">Risk Score</th>
-                            <th className="px-5 py-3">Date</th>
-                            <th className="px-5 py-3 text-right">View Details</th>
+                            <th className="px-4 py-3">Email Subject</th>
+                            <th className="px-4 py-3">Sender</th>
+                            <th className="px-4 py-3">Classification</th>
+                            <th className="px-4 py-3">Risk Score</th>
+                            <th className="px-4 py-3">Date</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#E8E7DF]">
                           {records.length === 0 ? (
                             <tr>
-                              <td colSpan={6} className="px-5 py-8 text-center text-sm text-[#5E685F]">
+                              <td colSpan={6} className="px-4 py-8 text-center text-sm text-[#5E685F]">
                                 No records match the current search or filter.
                               </td>
                             </tr>
                           ) : (
                             records.map((row) => (
                               <tr key={row.id} className="transition-colors hover:bg-[#F6F5F0]/70">
-                                <td className="max-w-[220px] truncate px-5 py-3.5 font-medium text-[#202820]">
+                                <td className="max-w-[200px] truncate px-4 py-3.5 font-medium text-[#202820]">
                                   {row.subject}
                                 </td>
-                                <td className="max-w-[180px] truncate px-5 py-3.5 text-xs text-[#5E685F]">
+                                <td className="max-w-[160px] truncate px-4 py-3.5 text-xs text-[#5E685F]">
                                   {row.sender}
                                 </td>
-                                <td className="px-5 py-3.5">
+                                <td className="px-4 py-3.5">
                                   <VerdictBadge classification={row.classification} compact />
                                 </td>
-                                <td className="px-5 py-3.5 font-semibold text-[#202820]">
+                                <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#202820]">
                                   {row.risk_score} / 100
                                 </td>
-                                <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#5E685F]">
+                                <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#5E685F]">
                                   {new Date(row.created_at).toLocaleDateString()}
                                 </td>
-                                <td className="whitespace-nowrap px-5 py-3.5 text-right">
+                                <td className="whitespace-nowrap px-4 py-3.5 text-right">
                                   <div className="inline-flex items-center gap-2">
                                     <button
                                       type="button"
                                       onClick={() => handleViewDetails(row.id)}
-                                      className="inline-flex items-center gap-1 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#202820] transition-colors hover:border-[#54745A] hover:text-[#54745A]"
+                                      disabled={detailLoadingId === row.id}
+                                      className="inline-flex items-center gap-1 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#202820] transition-colors hover:border-[#54745A] hover:text-[#54745A] disabled:opacity-60"
                                     >
-                                      <Eye size={13} />
+                                      {detailLoadingId === row.id ? (
+                                        <Loader2 size={13} className="animate-spin" />
+                                      ) : (
+                                        <Eye size={13} />
+                                      )}
                                       View
                                     </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDelete(row.id)}
-                                      className="rounded-sm border border-transparent p-1 text-[#7A837B] transition-colors hover:border-[#B85D50]/30 hover:text-[#B85D50]"
-                                      aria-label={`Delete record ${row.id}`}
-                                    >
-                                      <Trash2 size={14} />
-                                    </button>
+
+                                    {confirmDeleteId === row.id ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={deletingId === row.id}
+                                          onClick={() => handleConfirmDelete(row.id)}
+                                          className="rounded-sm bg-[#B85D50] px-2 py-1 text-xs font-medium text-[#F6F5F0] hover:bg-[#9D4A3E] disabled:opacity-60"
+                                        >
+                                          {deletingId === row.id ? '...' : 'Confirm'}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteId(null)}
+                                          className="rounded-sm border border-[#D5D3C8] px-2 py-1 text-xs text-[#434D44] hover:bg-[#E8E7DF]"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(row.id)}
+                                        className="rounded-sm border border-transparent p-1 text-[#5E685F] transition-colors hover:border-[#B85D50]/30 hover:text-[#B85D50]"
+                                        aria-label={`Delete record ${row.id}`}
+                                      >
+                                        <Trash2 size={14} />
+                                      </button>
+                                    )}
                                   </div>
                                 </td>
                               </tr>

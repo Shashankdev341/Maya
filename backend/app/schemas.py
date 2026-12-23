@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 ClassificationType = Literal["PHISHING", "LEGITIMATE", "SUSPICIOUS"]
 
@@ -14,6 +14,14 @@ class AnalyzeRequest(BaseModel):
     subject: str = Field(default="", max_length=500)
     sender: str = Field(default="", max_length=320)
     content: str = Field(..., min_length=5, max_length=50000)
+
+    @field_validator("content")
+    @classmethod
+    def content_must_not_be_blank(cls, value: str) -> str:
+        stripped = value.strip()
+        if len(stripped) < 5:
+            raise ValueError("Email content must contain at least 5 non-whitespace characters.")
+        return stripped
 
 
 class ShapFeatureContribution(BaseModel):

@@ -1,0 +1,4 @@
+experiment,dataset_source,n_test,precision,recall,macro_f1,roc_auc,pr_auc,brier_score,ece
+domain_shift_email_text_only,"real_csv:CEAS_08.csv,Nazario.csv,SpamAssasin.csv",5753,0.9178,0.9871,0.9464,0.9946,0.9953,0.0359,0.0453
+domain_shift_structured_only,"real_csv:CEAS_08.csv,Nazario.csv,SpamAssasin.csv",5753,0.633,0.6246,0.612,0.6796,0.6942,0.2248,0.0685
+domain_shift_late_fusion,"real_csv:CEAS_08.csv,Nazario.csv,SpamAssasin.csv",5753,0.9135,0.9924,0.9461,0.993,0.9921,0.0855,0.2308

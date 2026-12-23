@@ -91,3 +91,16 @@ def test_parse_eml_bytes() -> None:
     assert parsed["subject"] == "Invoice #42"
     assert "billing@example.org" in str(parsed["sender"])
     assert "summary" in str(parsed["body"])
+
+
+def test_multimodal_extracts_embedded_email_url_and_negation() -> None:
+    # Regression test: when `url` is omitted, fusion must extract the URL from email content
+    res = run_multimodal_analysis(
+        subject="PayPal Notice",
+        sender="alerts@other-domain.xyz",
+        content="No password is requested. Review details at http://fake-paypal.xyz/login",
+    )
+    assert res.modality_availability["url"] is True
+    assert res.modalities["email"].features["credential_request_score"] == 0.0
+    assert res.modalities["url"].features["registrable_domain"] == "fake-paypal.xyz"
+    assert any(c.check_name == "claimed_brand_vs_destination_url" and c.status == "inconsistent" for c in res.consistency_checks)
