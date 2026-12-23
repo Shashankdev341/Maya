@@ -85,11 +85,11 @@ export default function AnalysisPage() {
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F6F5F0] md:flex-row">
       <AppSidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 lg:px-12 lg:py-10">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-5xl">
           {/* Header */}
-          <div className="border-b border-[#E8E7DF] pb-6">
-            <h1 className="text-3xl font-bold text-[#202820]">Email Threat Analysis</h1>
+          <div className="border-b border-[#E8E7DF] pb-5 sm:pb-6">
+            <h1 className="text-2xl font-bold text-[#202820] sm:text-3xl">Email Threat Analysis</h1>
             <p className="mt-2 text-sm text-[#434D44]">
               Paste a suspicious email below and let our AI model analyse its authenticity.
             </p>
@@ -98,7 +98,7 @@ export default function AnalysisPage() {
           {/* Input Section */}
           <form
             onSubmit={handleSubmit}
-            className="mt-7 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 shadow-xs sm:p-7"
+            className="mt-6 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 shadow-xs sm:mt-7 sm:p-7"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -169,12 +169,12 @@ export default function AnalysisPage() {
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                 >
                   {loading ? (
                     <>
@@ -193,7 +193,7 @@ export default function AnalysisPage() {
                   type="button"
                   onClick={handleClear}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-4 py-2.5 text-sm font-medium text-[#434D44] transition-colors hover:bg-[#E8E7DF] hover:text-[#202820]"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-4 py-2.5 text-sm font-medium text-[#434D44] transition-colors hover:bg-[#E8E7DF] hover:text-[#202820] sm:w-auto"
                 >
                   <RotateCcw size={15} />
                   Clear
@@ -204,7 +204,7 @@ export default function AnalysisPage() {
                 type="button"
                 onClick={handleLoadSample}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#C58A4B]/50 bg-[#C58A4B]/10 px-4 py-2.5 text-sm font-medium text-[#7C5020] transition-colors hover:bg-[#C58A4B]/20"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#C58A4B]/50 bg-[#C58A4B]/10 px-4 py-2.5 text-sm font-medium text-[#7C5020] transition-colors hover:bg-[#C58A4B]/20 sm:w-auto"
               >
                 <FlaskConical size={15} />
                 Try Sample Email
@@ -229,11 +229,11 @@ export default function AnalysisPage() {
           {!loading && result && (
             <section className="mt-8 space-y-6" aria-label="Analysis results">
               {/* A + B: Prediction Card & Risk Score */}
-              <div className={`rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 sm:p-7 ${cardAccentBorder}`}>
+              <div className={`rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 sm:p-7 ${cardAccentBorder}`}>
                 <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] pb-5 sm:flex-row sm:items-start">
                   <div className="min-w-0">
                     <VerdictBadge classification={result.classification} />
-                    <h2 className="mt-3 text-2xl font-bold text-[#202820] sm:whitespace-nowrap">
+                    <h2 className="mt-3 break-words text-xl font-bold text-[#202820] sm:text-2xl sm:whitespace-nowrap">
                       {result.label}
                     </h2>
                     <p className="mt-1 text-xs text-[#5E685F]">
@@ -265,7 +265,7 @@ export default function AnalysisPage() {
               </div>
 
               {/* C: SHAP Explanation */}
-              <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 sm:p-7">
+              <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 sm:p-7">
                 <div className="flex flex-col justify-between gap-2 border-b border-[#E8E7DF] pb-4 sm:flex-row sm:items-end">
                   <div>
                     <h3 className="text-lg font-bold text-[#202820]">SHAP Explanation</h3>

@@ -159,13 +159,13 @@ export default function DashboardPage() {
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F6F5F0] md:flex-row">
       <AppSidebar />
 
-      <main className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-10">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl">
           {/* Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] pb-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#E8E7DF] pb-5 sm:flex-row sm:items-end sm:gap-4 sm:pb-6">
             <div>
-              <h1 className="text-3xl font-bold text-[#202820]">Security Overview</h1>
-              <p className="mt-2 text-sm text-[#434D44]">
+              <h1 className="text-2xl font-bold text-[#202820] sm:text-3xl">Security Overview</h1>
+              <p className="mt-1.5 text-sm text-[#434D44] sm:mt-2">
                 Monitor your phishing detection activity and email security insights.
               </p>
             </div>
@@ -215,40 +215,40 @@ export default function DashboardPage() {
             </div>
           ) : (
             <>
-              {/* Statistics Cards */}
-              <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
+              {/* Statistics Cards — compact 2x2 on phones, 4-col on desktop */}
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-5 lg:grid-cols-4">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 sm:p-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E685F] sm:text-xs">
                     Total Emails Analysed
                   </p>
-                  <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#202820]">
+                  <p className="mt-2 font-[Manrope] text-2xl font-bold text-[#202820] sm:mt-3 sm:text-3xl">
                     {stats.total_analyzed}
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#B85D50] bg-[#FCFBF8] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#B85D50] bg-[#FCFBF8] p-4 sm:p-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E685F] sm:text-xs">
                     Phishing Detected
                   </p>
-                  <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#B85D50]">
+                  <p className="mt-2 font-[Manrope] text-2xl font-bold text-[#B85D50] sm:mt-3 sm:text-3xl">
                     {stats.phishing_count}
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#54745A] bg-[#FCFBF8] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#54745A] bg-[#FCFBF8] p-4 sm:p-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E685F] sm:text-xs">
                     Legitimate Emails
                   </p>
-                  <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#54745A]">
+                  <p className="mt-2 font-[Manrope] text-2xl font-bold text-[#54745A] sm:mt-3 sm:text-3xl">
                     {stats.legitimate_count}
                   </p>
                 </div>
 
-                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#C58A4B] bg-[#FCFBF8] p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
+                <div className="min-w-0 rounded-sm border border-[#D5D3C8] border-t-2 border-t-[#C58A4B] bg-[#FCFBF8] p-4 sm:p-5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5E685F] sm:text-xs">
                     Suspicious Emails
                   </p>
-                  <p className="mt-3 font-[Manrope] text-3xl font-bold text-[#C58A4B]">
+                  <p className="mt-2 font-[Manrope] text-2xl font-bold text-[#C58A4B] sm:mt-3 sm:text-3xl">
                     {stats.suspicious_count}
                   </p>
                 </div>
@@ -277,11 +277,11 @@ export default function DashboardPage() {
               ) : (
                 <>
                   {/* Charts Row */}
-                  <div className="mt-7 grid gap-6 lg:grid-cols-12">
-                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-7">
+                  <div className="mt-6 grid gap-5 sm:mt-7 sm:gap-6 lg:grid-cols-12">
+                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 sm:p-6 lg:col-span-7">
                       <h2 className="text-base font-bold text-[#202820]">Detection Activity</h2>
                       <p className="mt-1 text-xs text-[#5E685F]">Daily email analyses grouped by outcome</p>
-                      <div className="mt-4 h-[260px] w-full">
+                      <div className="mt-4 h-[220px] w-full sm:h-[260px]">
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={stats.activity} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
                             <CartesianGrid stroke="#E8E7DF" strokeDasharray="3 3" />
@@ -312,18 +312,18 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 lg:col-span-5">
+                    <div className="min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 sm:p-6 lg:col-span-5">
                       <h2 className="text-base font-bold text-[#202820]">Threat Distribution</h2>
                       <p className="mt-1 text-xs text-[#5E685F]">Breakdown across stored records</p>
-                      <div className="mt-4 h-[260px] w-full">
+                      <div className="mt-4 h-[230px] w-full sm:h-[260px]">
                         <ResponsiveContainer width="100%" height="100%">
                           <PieChart>
                             <Pie
                               data={pieData}
                               dataKey="value"
                               nameKey="name"
-                              innerRadius={62}
-                              outerRadius={92}
+                              innerRadius={52}
+                              outerRadius={80}
                               paddingAngle={2}
                             >
                               {pieData.map((entry) => (
@@ -347,14 +347,14 @@ export default function DashboardPage() {
 
                   {/* Recent Analysis Table */}
                   <div className="mt-7 min-w-0 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8]">
-                    <div className="flex flex-col justify-between gap-4 border-b border-[#E8E7DF] p-5 lg:flex-row lg:items-center">
+                    <div className="flex flex-col justify-between gap-3 border-b border-[#E8E7DF] p-4 sm:p-5 lg:flex-row lg:items-center">
                       <div className="flex items-center gap-2">
                         <h2 className="text-base font-bold text-[#202820]">Recent Analysis</h2>
                         {filtering && <Loader2 size={14} className="animate-spin text-[#54745A]" />}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3">
-                        <div className="relative">
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                        <div className="relative col-span-2">
                           <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5E685F]" />
                           <input
                             type="text"
@@ -362,7 +362,7 @@ export default function DashboardPage() {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search subject, sender, body..."
-                            className="w-56 rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] py-1.5 pr-3 pl-8 text-xs text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+                            className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] py-2 pr-3 pl-8 text-xs text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none sm:w-56 sm:py-1.5"
                           />
                         </div>
 
@@ -370,9 +370,9 @@ export default function DashboardPage() {
                           aria-label="Filter by classification"
                           value={classification}
                           onChange={(e) => setClassification(e.target.value)}
-                          className="rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3 py-1.5 text-xs text-[#202820] focus:border-[#54745A] focus:outline-none"
+                          className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-2.5 py-2 text-xs text-[#202820] focus:border-[#54745A] focus:outline-none sm:w-auto sm:px-3 sm:py-1.5"
                         >
-                          <option value="ALL">All Classifications</option>
+                          <option value="ALL">All Types</option>
                           <option value="PHISHING">Phishing</option>
                           <option value="SUSPICIOUS">Suspicious</option>
                           <option value="LEGITIMATE">Legitimate</option>
@@ -382,7 +382,7 @@ export default function DashboardPage() {
                           aria-label="Filter by date"
                           value={dateFilter}
                           onChange={(e) => setDateFilter(e.target.value)}
-                          className="rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3 py-1.5 text-xs text-[#202820] focus:border-[#54745A] focus:outline-none"
+                          className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-2.5 py-2 text-xs text-[#202820] focus:border-[#54745A] focus:outline-none sm:w-auto sm:px-3 sm:py-1.5"
                         >
                           <option value="all">All Dates</option>
                           <option value="today">Today</option>
@@ -392,7 +392,85 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="w-full overflow-x-auto">
+                    {/* Mobile card list (no awkward horizontal table scrolling on phones) */}
+                    <div className="divide-y divide-[#E8E7DF] md:hidden">
+                      {records.length === 0 ? (
+                        <p className="px-4 py-8 text-center text-sm text-[#5E685F]">
+                          No records match the current search or filter.
+                        </p>
+                      ) : (
+                        records.map((row) => (
+                          <div key={row.id} className="space-y-3 p-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <p className="break-words text-sm font-semibold text-[#202820]">
+                                  {row.subject}
+                                </p>
+                                <p className="mt-0.5 truncate text-xs text-[#5E685F]">
+                                  {row.sender}
+                                </p>
+                              </div>
+                              <VerdictBadge classification={row.classification} compact />
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-xs text-[#5E685F]">
+                              <span>
+                                Risk: <strong className="text-[#202820]">{row.risk_score} / 100</strong>
+                              </span>
+                              <span>{new Date(row.created_at).toLocaleDateString()}</span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => handleViewDetails(row.id)}
+                                disabled={detailLoadingId === row.id}
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-3 py-2 text-xs font-medium text-[#202820] transition-colors hover:border-[#54745A] hover:text-[#54745A] disabled:opacity-60"
+                              >
+                                {detailLoadingId === row.id ? (
+                                  <Loader2 size={13} className="animate-spin" />
+                                ) : (
+                                  <Eye size={13} />
+                                )}
+                                View Details
+                              </button>
+
+                              {confirmDeleteId === row.id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === row.id}
+                                    onClick={() => handleConfirmDelete(row.id)}
+                                    className="rounded-sm bg-[#B85D50] px-3 py-2 text-xs font-medium text-[#F6F5F0]"
+                                  >
+                                    {deletingId === row.id ? '...' : 'Confirm'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="rounded-sm border border-[#D5D3C8] px-3 py-2 text-xs text-[#434D44]"
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(row.id)}
+                                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#D5D3C8] text-[#5E685F] hover:border-[#B85D50]/40 hover:text-[#B85D50]"
+                                  aria-label={`Delete record ${row.id}`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Desktop & tablet table */}
+                    <div className="hidden w-full overflow-x-auto md:block">
                       <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                         <thead>
                           <tr className="border-b border-[#E8E7DF] bg-[#F6F5F0] text-[11px] font-semibold uppercase tracking-wider text-[#5E685F]">

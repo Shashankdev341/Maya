@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Bar,
   BarChart,
@@ -29,6 +30,18 @@ function CustomTooltip({ active, payload }) {
 }
 
 export default function ShapChart({ contributions = [] }) {
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 480
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 479px)')
+    const onChange = (e) => setIsNarrow(e.matches)
+    setIsNarrow(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   const data = contributions
     .filter((item) => Math.abs(item.shap_value) > 0.0005)
     .slice(0, 8)
@@ -39,7 +52,7 @@ export default function ShapChart({ contributions = [] }) {
 
   if (!data.length) {
     return (
-      <div className="flex h-52 items-center justify-center border border-dashed border-[#D5D3C8] bg-[#F6F5F0] text-sm text-[#5E685F]">
+      <div className="flex h-48 items-center justify-center border border-dashed border-[#D5D3C8] bg-[#F6F5F0] px-4 text-center text-sm text-[#5E685F]">
         No significant non-zero SHAP contributions were returned for this sample.
       </div>
     )
@@ -47,7 +60,7 @@ export default function ShapChart({ contributions = [] }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-5 text-xs text-[#434D44]">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#434D44]">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 bg-[#B85D50]" />
           Increases phishing risk (+)
@@ -58,31 +71,36 @@ export default function ShapChart({ contributions = [] }) {
         </span>
       </div>
 
-      <div className="h-[300px] w-full">
+      <div className="h-[260px] w-full sm:h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 6, right: 24, left: 16, bottom: 12 }}
+            margin={{
+              top: 4,
+              right: isNarrow ? 12 : 24,
+              left: isNarrow ? 0 : 12,
+              bottom: 10,
+            }}
           >
             <CartesianGrid stroke="#E8E7DF" strokeDasharray="3 3" horizontal={false} />
             <XAxis
               type="number"
-              tick={{ fill: '#5E685F', fontSize: 11, fontFamily: 'Inter, sans-serif' }}
+              tick={{ fill: '#5E685F', fontSize: isNarrow ? 10 : 11, fontFamily: 'Inter, sans-serif' }}
               axisLine={{ stroke: '#D5D3C8' }}
               tickLine={{ stroke: '#D5D3C8' }}
             />
             <YAxis
               type="category"
               dataKey="feature"
-              width={126}
-              tick={{ fill: '#202820', fontSize: 11, fontFamily: 'Inter, sans-serif' }}
+              width={isNarrow ? 106 : 138}
+              tick={{ fill: '#202820', fontSize: isNarrow ? 10 : 11, fontFamily: 'Inter, sans-serif' }}
               axisLine={{ stroke: '#D5D3C8' }}
               tickLine={false}
             />
             <ReferenceLine x={0} stroke="#202820" strokeWidth={1.2} />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: '#E8E7DF', opacity: 0.45 }} />
-            <Bar dataKey="shap_value" barSize={20}>
+            <Bar dataKey="shap_value" barSize={isNarrow ? 16 : 20}>
               {data.map((entry) => (
                 <Cell
                   key={entry.key}

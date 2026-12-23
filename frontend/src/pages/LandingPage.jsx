@@ -136,7 +136,7 @@ export default function LandingPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative border-b border-[#E8E7DF]">
+      <section className="relative overflow-x-clip border-b border-[#E8E7DF]">
         {/* Very subtle architectural grid lines in top-right background */}
         <div
           aria-hidden="true"
@@ -149,19 +149,19 @@ export default function LandingPage() {
           }}
         />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-12 lg:py-24">
-          <div className="lg:col-span-6">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24">
+          <div className="min-w-0 lg:col-span-6">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EASE }}
-              className="inline-flex items-center gap-2 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-3 py-1 text-xs font-medium tracking-wide text-[#54745A]"
+              className="inline-flex max-w-full items-center gap-2 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-3 py-1 text-[11px] font-medium tracking-wide text-[#54745A] sm:text-xs"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#54745A]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#54745A]" />
               Explainable AI &middot; Cybersecurity Research
             </motion.p>
 
-            <h1 className="mt-6 text-4xl font-bold leading-[1.1] text-[#202820] sm:text-5xl">
+            <h1 className="mt-5 break-words text-[1.9rem] font-bold leading-[1.12] text-[#202820] sm:mt-6 sm:text-5xl sm:leading-[1.1]">
               <motion.span
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -184,7 +184,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.28, ease: EASE }}
-              className="mt-5 max-w-xl text-base leading-relaxed text-[#434D44]"
+              className="mt-4 max-w-xl text-sm leading-relaxed text-[#434D44] sm:mt-5 sm:text-base"
             >
               An Explainable AI-powered phishing detection platform designed to identify suspicious emails and provide transparent, understandable security insights.
             </motion.p>
@@ -193,18 +193,18 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.36, ease: EASE }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
+              className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
             >
               <Link
                 to="/analyze"
-                className="group inline-flex items-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944]"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] sm:w-auto"
               >
                 Start Analysing
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex items-center justify-center rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-5 py-2.5 text-sm font-medium text-[#202820] transition-colors hover:bg-[#E8E7DF]"
+                className="inline-flex w-full items-center justify-center rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-5 py-2.5 text-sm font-medium text-[#202820] transition-colors hover:bg-[#E8E7DF] sm:w-auto"
               >
                 Learn More
               </a>
@@ -230,7 +230,7 @@ export default function LandingPage() {
           </div>
 
           {/* Right: Editorial Illustration + GPU-Composited Inspection Sweep */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -282,17 +282,22 @@ export default function LandingPage() {
                       </AnimatePresence>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 pl-3">
+                  <div className="flex shrink-0 items-center gap-0.5 pl-2">
                     {INSPECTION_SIGNALS.map((s, i) => (
                       <button
                         key={s.label}
                         type="button"
                         aria-label={`Preview ${s.label}`}
+                        aria-pressed={i === signalIdx}
                         onClick={() => setSignalIdx(i)}
-                        className={`h-1.5 transition-all duration-300 ${
-                          i === signalIdx ? 'w-5 bg-[#54745A]' : 'w-1.5 bg-[#D5D3C8] hover:bg-[#54745A]/50'
-                        }`}
-                      />
+                        className="flex h-7 items-center px-1"
+                      >
+                        <span
+                          className={`block h-1.5 transition-all duration-300 ${
+                            i === signalIdx ? 'w-5 bg-[#54745A]' : 'w-1.5 bg-[#D5D3C8] hover:bg-[#54745A]/50'
+                          }`}
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -318,8 +323,8 @@ export default function LandingPage() {
       </div>
 
       {/* Features Section */}
-      <section id="features" className="border-b border-[#E8E7DF] py-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="features" className="border-b border-[#E8E7DF] py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">
               Capabilities
@@ -352,8 +357,8 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="border-b border-[#E8E7DF] bg-[#EFEEE8] py-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="how-it-works" className="border-b border-[#E8E7DF] bg-[#EFEEE8] py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">
               Workflow
@@ -398,8 +403,8 @@ export default function LandingPage() {
       </section>
 
       {/* Research Technology Section */}
-      <section id="research" className="border-b border-[#E8E7DF] py-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="research" className="border-b border-[#E8E7DF] py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-24">
@@ -435,13 +440,13 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal y={0}>
-            <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-8 py-12 sm:flex-row sm:items-center sm:px-12">
+            <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-5 py-8 sm:flex-row sm:items-center sm:px-12 sm:py-12">
               <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-1 bg-[#54745A]" />
               <div>
-                <h2 className="text-2xl font-bold text-[#202820] sm:text-3xl">
+                <h2 className="text-xl font-bold text-[#202820] sm:text-3xl">
                   Ready to analyse a suspicious email?
                 </h2>
                 <p className="mt-2 text-sm text-[#434D44]">
@@ -450,7 +455,7 @@ export default function LandingPage() {
               </div>
               <Link
                 to="/analyze"
-                className="group inline-flex shrink-0 items-center gap-2 rounded-md bg-[#54745A] px-6 py-3 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944]"
+                className="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#54745A] px-6 py-3 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] sm:w-auto"
               >
                 Start Analysis
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />

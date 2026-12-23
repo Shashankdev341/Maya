@@ -23,14 +23,14 @@ export default function AnalysisDetailModal({ detail, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202820]/55 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202820]/55 p-2.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="analysis-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-6 shadow-lg sm:p-8"
+        className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 shadow-lg sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E8E7DF] pb-4">
