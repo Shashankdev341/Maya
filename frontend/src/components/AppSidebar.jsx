@@ -3,10 +3,10 @@ import { Code2, Globe, LayoutDashboard, Mail, MailSearch, Shield, User } from 'l
 import Logo from './Logo.jsx'
 
 const ANALYSIS_SUBITEMS = [
-  { mode: 'email', label: 'Email Content', icon: Mail },
-  { mode: 'url', label: 'URL Intelligence', icon: Globe },
-  { mode: 'headers', label: 'Email Headers', icon: Shield },
-  { mode: 'html', label: 'HTML Status', icon: Code2 },
+  { mode: 'email', label: 'Email Content', shortLabel: 'Email', icon: Mail },
+  { mode: 'url', label: 'URL Intelligence', shortLabel: 'URL', icon: Globe },
+  { mode: 'headers', label: 'Email Headers', shortLabel: 'Headers', icon: Shield },
+  { mode: 'html', label: 'HTML Status', shortLabel: 'HTML', icon: Code2 },
 ]
 
 export default function AppSidebar() {
@@ -17,7 +17,8 @@ export default function AppSidebar() {
 
   return (
     <aside className="sticky top-0 z-20 flex w-full flex-col border-b border-[#323C33] bg-[#202820] text-[#E8E7DF] md:h-screen md:w-64 md:shrink-0 md:self-start md:border-r md:border-b-0">
-      <div className="flex items-center justify-between px-4 py-3.5 sm:px-6 md:block md:border-b md:border-[#323C33] md:py-5">
+      {/* Brand header */}
+      <div className="flex items-center justify-between px-4 py-3 sm:px-6 md:block md:border-b md:border-[#323C33] md:py-5">
         <Link
           to="/"
           className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#54745A]"
@@ -33,7 +34,59 @@ export default function AppSidebar() {
         </span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 px-4 py-4 md:py-6">
+      {/* Mobile compact navigation (<768px) */}
+      <nav className="px-4 pb-2.5 md:hidden">
+        <div className="grid grid-cols-2 gap-1.5">
+          <Link
+            to="/analyze?mode=email"
+            className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+              isAnalyze
+                ? 'bg-[#54745A] text-[#F6F5F0]'
+                : 'bg-[#2C362D] text-[#C8CEC9] hover:text-[#F6F5F0]'
+            }`}
+          >
+            <MailSearch size={15} strokeWidth={1.8} className="shrink-0" />
+            <span>Email Analysis</span>
+          </Link>
+          <Link
+            to="/dashboard"
+            className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+              pathname === '/dashboard'
+                ? 'bg-[#54745A] text-[#F6F5F0]'
+                : 'bg-[#2C362D] text-[#C8CEC9] hover:text-[#F6F5F0]'
+            }`}
+          >
+            <LayoutDashboard size={15} strokeWidth={1.8} className="shrink-0" />
+            <span>Dashboard</span>
+          </Link>
+        </div>
+
+        {/* Compact horizontal mode tabs only when on /analyze */}
+        {isAnalyze && (
+          <div className="mt-2 grid grid-cols-4 gap-1 border-t border-[#323C33] pt-2">
+            {ANALYSIS_SUBITEMS.map(({ mode, shortLabel, icon: Icon }) => {
+              const active = activeMode === mode
+              return (
+                <Link
+                  key={mode}
+                  to={`/analyze?mode=${mode}`}
+                  className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-sm px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[#3A4D3E] text-[#F6F5F0] ring-1 ring-[#54745A]'
+                      : 'text-[#A8B2A9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+                  }`}
+                >
+                  <Icon size={12} strokeWidth={1.8} className="shrink-0" />
+                  <span>{shortLabel}</span>
+                </Link>
+              )
+            })}
+          </div>
+        )}
+      </nav>
+
+      {/* Desktop nested sidebar (>=768px) — preserves Sofiur's multimodal layout */}
+      <nav className="hidden flex-1 flex-col gap-1 px-4 py-6 md:flex">
         <Link
           to="/analyze?mode=email"
           className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
@@ -46,7 +99,6 @@ export default function AppSidebar() {
           <span>Email Analysis</span>
         </Link>
 
-        {/* Four multimodal sections nested inside Email Analysis */}
         <div className="mt-1 mb-2 ml-4 flex flex-col gap-1 border-l border-[#344035] pl-3">
           {ANALYSIS_SUBITEMS.map(({ mode, label, icon: Icon }) => {
             const active = isAnalyze && activeMode === mode
