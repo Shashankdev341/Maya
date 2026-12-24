@@ -15,11 +15,11 @@ export default function Logo({ light = false, size = 'md' }) {
         <ShieldCheck size={iconSize} strokeWidth={1.85} />
       </span>
       <span
-        className={`font-[Manrope] font-bold tracking-tight ${textClass} ${
+        className={`whitespace-nowrap font-[Manrope] font-bold tracking-tight ${textClass} ${
           light ? 'text-[#F6F5F0]' : 'text-[#202820]'
         }`}
       >
-        PhishGuard
+        Maya Jaal
       </span>
     </span>
   )

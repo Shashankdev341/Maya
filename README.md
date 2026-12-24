@@ -1,4 +1,4 @@
-# PhishGuard — Explainable AI-Based Phishing Detection System
+# Maya Jaal — Explainable AI-Based Phishing Detection System
 
 A full-stack cybersecurity research web application combining **React + Tailwind CSS + Recharts**, **FastAPI**, **Hybrid Machine Learning (TF-IDF + Gradient Boosting / XGBoost)**, **SHAP explainability**, and **PostgreSQL** (with zero-friction local SQLite fallback via SQLAlchemy).
 

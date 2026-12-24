@@ -12,7 +12,7 @@ function NotFoundPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">404</p>
         <h1 className="mt-2 font-[Manrope] text-2xl font-bold text-[#202820]">Page not found</h1>
         <p className="mt-2 text-sm text-[#434D44]">
-          The page you requested does not exist in PhishGuard.
+          The page you requested does not exist in Maya Jaal.
         </p>
         <Link
           to="/"

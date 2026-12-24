@@ -1,4 +1,4 @@
-"""PhishGuard FastAPI entrypoint."""
+"""Maya Jaal FastAPI entrypoint."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PhishGuard API",
+    title="Maya Jaal API",
     description="Explainable AI-Based Phishing Detection System using Hybrid ML & SHAP.",
     version="1.0.0",
     lifespan=lifespan,

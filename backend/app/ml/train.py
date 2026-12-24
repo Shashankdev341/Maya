@@ -213,5 +213,5 @@ def train_and_save(save_dir: Path = MODELS_DIR) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     summary = train_and_save()
-    print("=== PhishGuard Training Complete ===")
+    print("=== Maya Jaal Training Complete ===")
     print(json.dumps(summary, indent=2))

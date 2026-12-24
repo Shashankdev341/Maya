@@ -14,7 +14,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error) {
     // Keep console visibility for debugging without crashing silently
-    console.error('PhishGuard UI error:', error)
+    console.error('Maya Jaal UI error:', error)
   }
 
   render() {
