@@ -6,6 +6,7 @@ import {
   Code2,
   FileUp,
   Globe,
+  ImagePlus,
   Layers,
   Link2,
   Loader2,
@@ -15,7 +16,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react'
-import { analyzeEmail, analyzeEml, analyzeMultimodal } from '../api/client.js'
+import { analyzeEmail, analyzeEml, analyzeMultimodal, analyzeScreenshot } from '../api/client.js'
 import AppSidebar from '../components/AppSidebar.jsx'
 import RiskGauge from '../components/RiskGauge.jsx'
 import ShapChart from '../components/ShapChart.jsx'
@@ -76,6 +77,7 @@ export default function AnalysisPage() {
   const [sender, setSender] = useState('')
   const [content, setContent] = useState('')
   const [emlFile, setEmlFile] = useState(null)
+  const [screenshotFile, setScreenshotFile] = useState(null)
   const [url, setUrl] = useState('')
   const [headersText, setHeadersText] = useState('')
   const [htmlContent, setHtmlContent] = useState('')
@@ -85,7 +87,7 @@ export default function AnalysisPage() {
   const [result, setResult] = useState(null)
 
   const populated = {
-    email: Boolean(content.trim() || emlFile),
+    email: Boolean(content.trim() || emlFile || screenshotFile),
     url: Boolean(url.trim()),
     headers: Boolean(headersText.trim()),
     html: Boolean(htmlContent.trim()),
@@ -121,6 +123,7 @@ export default function AnalysisPage() {
       setSender('')
       setContent('')
       setEmlFile(null)
+      setScreenshotFile(null)
     } else if (mode === 'url') {
       setUrl('')
     } else if (mode === 'headers') {
@@ -157,9 +160,12 @@ export default function AnalysisPage() {
         if (emlFile) {
           const data = await analyzeEml(emlFile, { url, htmlContent })
           setResult({ kind: 'multimodal', data })
+        } else if (screenshotFile) {
+          const data = await analyzeScreenshot(screenshotFile, { subject, sender, url })
+          setResult({ kind: 'multimodal', data })
         } else {
           if (content.trim().length < 5) {
-            throw new Error('Paste email content (at least 5 characters) or attach an .eml file.')
+            throw new Error('Paste email content, attach an .eml file, or attach a screenshot.')
           }
           const data = await analyzeEmail({ subject, sender, content })
           setResult({ kind: 'email', data })
@@ -265,20 +271,43 @@ export default function AnalysisPage() {
                   className={`${NEU_INSET} w-full resize-y px-4 py-3.5 text-sm leading-relaxed text-[#202820] placeholder-[#7B847C]`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium text-[#5E685F] hover:text-[#202820]">
-                    <FileUp size={14} />
-                    <span>{emlFile ? emlFile.name : 'Attach .eml file (optional)'}</span>
-                    <input
-                      type="file"
-                      accept=".eml,message/rfc822"
-                      className="hidden"
-                      onChange={(e) => setEmlFile(e.target.files?.[0] || null)}
-                    />
-                  </label>
-                  {emlFile && (
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium text-[#5E685F] hover:text-[#202820]">
+                      <FileUp size={14} />
+                      <span>{emlFile ? emlFile.name : 'Attach .eml file (optional)'}</span>
+                      <input
+                        type="file"
+                        accept=".eml,message/rfc822"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] || null
+                          setEmlFile(f)
+                          if (f) setScreenshotFile(null)
+                        }}
+                      />
+                    </label>
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium text-[#5E685F] hover:text-[#202820]">
+                      <ImagePlus size={14} />
+                      <span>{screenshotFile ? screenshotFile.name : 'Attach screenshot (PNG/JPG)'}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] || null
+                          setScreenshotFile(f)
+                          if (f) setEmlFile(null)
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {(emlFile || screenshotFile) && (
                     <button
                       type="button"
-                      onClick={() => setEmlFile(null)}
+                      onClick={() => {
+                        setEmlFile(null)
+                        setScreenshotFile(null)
+                      }}
                       className="text-xs text-[#8F3C31] hover:underline"
                     >
                       Remove file
