@@ -78,6 +78,19 @@ export function analyzeEml(file, { url = '', htmlContent = '' } = {}, signal) {
   })
 }
 
+export function analyzeScreenshot(file, { subject = '', sender = '', url = '' } = {}, signal) {
+  const form = new FormData()
+  form.append('file', file)
+  if (subject.trim()) form.append('subject', subject.trim())
+  if (sender.trim()) form.append('sender', sender.trim())
+  if (url.trim()) form.append('url', url.trim())
+  return request('/api/analyze/screenshot', {
+    method: 'POST',
+    body: form,
+    signal,
+  })
+}
+
 export function fetchDashboardStats(signal) {
   return request('/api/dashboard/stats', { signal })
 }

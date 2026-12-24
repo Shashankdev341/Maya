@@ -11,6 +11,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from app.analyzers.email_analyzer import parse_eml_bytes
+from app.analyzers.screenshot_analyzer import analyze_screenshot
 from app.config import PROJECT_ROOT
 from app.fusion.fusion_model import run_multimodal_analysis
 from app.schemas_multimodal import MultimodalAnalysisResult
@@ -111,6 +112,40 @@ async def analyze_eml_upload(
         headers=headers,  # type: ignore[arg-type]
         url=url,
         html_content=html_in,
+        base_email_probability=base_prob,
+        base_calibration_applied=calibrated,
+    )
+
+
+@router.post("/analyze/screenshot", response_model=MultimodalAnalysisResult)
+async def analyze_screenshot_upload(
+    request: Request,
+    file: UploadFile = File(...),
+    subject: str = Form(default=""),
+    sender: str = Form(default=""),
+    url: Optional[str] = Form(default=None),
+) -> MultimodalAnalysisResult:
+    from app.main import ensure_initialized
+
+    raw = await file.read()
+    shot_res = analyze_screenshot(raw)
+    ocr_text = str(shot_res.features.get("ocr_text", "") or "").strip()
+
+    base_prob: Optional[float] = None
+    calibrated = False
+    if ocr_text:
+        predictor = ensure_initialized(request.app)
+        pred = predictor.predict(subject=subject, sender=sender, content=ocr_text)
+        base_prob = float(pred["model_probability"])
+        calibrated = True
+
+    return run_multimodal_analysis(
+        subject=subject,
+        sender=sender,
+        content=ocr_text,
+        url=url,
+        screenshot_bytes=raw,
+        ocr_text_override=ocr_text or None,
         base_email_probability=base_prob,
         base_calibration_applied=calibrated,
     )

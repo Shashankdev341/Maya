@@ -1,7 +1,8 @@
-"""Safe offline screenshot/OCR analyzer (uses EasyOCR only if installed)."""
+"""Safe offline screenshot/OCR analyzer (supports EasyOCR or pytesseract if installed)."""
 
 from __future__ import annotations
 
+import io
 import re
 from typing import List
 
@@ -13,11 +14,32 @@ _CREDENTIAL_UI_RE = re.compile(
 )
 
 
+def _extract_ocr_text(image_bytes: bytes) -> tuple[str, str]:
+    """Attempt offline OCR using EasyOCR, then pytesseract+Pillow if available."""
+    try:
+        import easyocr  # type: ignore
+
+        reader = easyocr.Reader(["en"], gpu=False, verbose=False)
+        results = reader.readtext(image_bytes, detail=0)
+        return " ".join(str(x) for x in results).strip(), "easyocr"
+    except ImportError:
+        pass
+
+    try:
+        import pytesseract  # type: ignore
+        from PIL import Image  # type: ignore
+
+        img = Image.open(io.BytesIO(image_bytes))
+        return pytesseract.image_to_string(img).strip(), "pytesseract"
+    except ImportError:
+        return "", "unavailable"
+
+
 def analyze_screenshot(image_bytes: bytes | None, ocr_text_override: str | None = None) -> ModalityResult:
-    """Analyze a screenshot associated with the evaluated URL.
+    """Analyze a screenshot associated with the evaluated email or URL.
 
     Falls back gracefully with ``status='unavailable'`` if no image is supplied
-    or OCR dependencies are not installed.
+    or ``status='partial'`` when OCR dependencies are not installed.
     """
     if not image_bytes and not ocr_text_override:
         return ModalityResult(
@@ -28,18 +50,23 @@ def analyze_screenshot(image_bytes: bytes | None, ocr_text_override: str | None 
             model_version="screenshot-ocr-v1",
         )
 
-    ocr_text = ocr_text_override or ""
-    ocr_engine = "provided_text" if ocr_text_override else "none"
+    ocr_text = (ocr_text_override or "").strip()
+    ocr_engine = "provided_text" if ocr_text else "none"
 
     if not ocr_text and image_bytes:
         try:
-            import easyocr  # type: ignore
+            ocr_text, ocr_engine = _extract_ocr_text(image_bytes)
+        except Exception as exc:
+            return ModalityResult(
+                module="screenshot_analyzer",
+                status="failed",
+                verdict="uncertain",
+                available=False,
+                error=str(exc),
+                model_version="screenshot-ocr-v1",
+            )
 
-            reader = easyocr.Reader(["en"], gpu=False, verbose=False)
-            results = reader.readtext(image_bytes, detail=0)
-            ocr_text = " ".join(str(x) for x in results)
-            ocr_engine = "easyocr"
-        except ImportError:
+        if ocr_engine == "unavailable":
             return ModalityResult(
                 module="screenshot_analyzer",
                 status="partial",
@@ -55,20 +82,14 @@ def analyze_screenshot(image_bytes: bytes | None, ocr_text_override: str | None 
                     EvidenceItem(
                         feature="ocr_engine",
                         observed_value="unavailable",
-                        description="Screenshot received, but optional EasyOCR dependency is not installed.",
+                        description=(
+                            "Screenshot received, but no local OCR engine is installed. "
+                            "Install easyocr or pytesseract + pillow to extract text from screenshots."
+                        ),
                         modality="screenshot",
                         direction="neutral",
                     )
                 ],
-                model_version="screenshot-ocr-v1",
-            )
-        except Exception as exc:
-            return ModalityResult(
-                module="screenshot_analyzer",
-                status="failed",
-                verdict="uncertain",
-                available=False,
-                error=str(exc),
                 model_version="screenshot-ocr-v1",
             )
 
