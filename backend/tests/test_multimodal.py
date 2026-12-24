@@ -104,3 +104,19 @@ def test_multimodal_extracts_embedded_email_url_and_negation() -> None:
     assert res.modalities["email"].features["credential_request_score"] == 0.0
     assert res.modalities["url"].features["registrable_domain"] == "fake-paypal.xyz"
     assert any(c.check_name == "claimed_brand_vs_destination_url" and c.status == "inconsistent" for c in res.consistency_checks)
+
+
+def test_pure_numpy_treeshap_matches_shap_library() -> None:
+    import numpy as np
+    import shap
+
+    from app.ml.explainer import PhishGuardPredictor
+    from app.ml.treeshap import compute_exact_treeshap_gbdt
+
+    predictor = PhishGuardPredictor()
+    x = np.array([0.756, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.71, 0.0], dtype=float)
+    ours, base_val = compute_exact_treeshap_gbdt(predictor.meta_model, x)
+    ref_exp = shap.TreeExplainer(predictor.meta_model)
+    ref_vals = np.asarray(ref_exp.shap_values(x.reshape(1, -1))).ravel()
+    assert np.max(np.abs(ours - ref_vals)) < 1e-10
+    assert np.isfinite(base_val)

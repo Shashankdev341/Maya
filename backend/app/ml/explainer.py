@@ -1,15 +1,15 @@
-"""Real-time inference, SHAP TreeExplainer attribution, risk scoring & explanation builder."""
+"""Real-time inference, exact TreeSHAP attribution, risk scoring & explanation builder."""
 
 from __future__ import annotations
 
 import json
 import os
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List
 
 import joblib
 import numpy as np
-import shap
 
 from app.config import MODELS_DIR, THRESHOLD_PHISHING, THRESHOLD_SUSPICIOUS
 from app.ml.features import (
@@ -17,10 +17,11 @@ from app.ml.features import (
     META_FEATURE_NAMES,
     extract_email_features,
 )
+from app.ml.treeshap import compute_exact_treeshap_gbdt
 
 
 class PhishGuardPredictor:
-    """Loads the hybrid ML bundle and computes exact SHAP values per prediction."""
+    """Loads the hybrid ML bundle and computes exact TreeSHAP values per prediction."""
 
     def __init__(self, models_dir: Path = MODELS_DIR) -> None:
         self.models_dir = models_dir
@@ -42,7 +43,13 @@ class PhishGuardPredictor:
         self.backend_label: str = self.bundle.get("backend_label", "Hybrid ML")
         self.source: str = self.bundle.get("source", "synthetic_demo")
 
-        self.explainer = shap.TreeExplainer(self.meta_model)
+        # Optional XGBoost fallback uses shap.TreeExplainer only when xgboost model is active.
+        self._xgb_explainer = None
+        if not hasattr(self.meta_model, "estimators_"):
+            import shap  # type: ignore
+
+            self._xgb_explainer = shap.TreeExplainer(self.meta_model)
+
         self._vocab = np.array(self.vectorizer.get_feature_names_out())
         self._coefs = self.nlp_model.coef_[0]
 
@@ -59,6 +66,18 @@ class PhishGuardPredictor:
         if arr.ndim == 2:
             return arr[0].astype(float)
         return arr.astype(float)
+
+    def _compute_shap(self, x_meta: np.ndarray) -> tuple[np.ndarray, float]:
+        if self._xgb_explainer is not None:
+            shap_raw = self._xgb_explainer.shap_values(x_meta)
+            shap_vals = self._to_1d(shap_raw)
+            base_val = self._xgb_explainer.expected_value
+            if isinstance(base_val, (list, np.ndarray)):
+                base_val = float(np.asarray(base_val).ravel()[-1])
+            else:
+                base_val = float(base_val)
+            return shap_vals, base_val
+        return compute_exact_treeshap_gbdt(self.meta_model, x_meta[0])
 
     def _top_tokens(self, plain_text: str, limit: int = 8) -> List[Dict[str, object]]:
         vec = self.vectorizer.transform([plain_text])
@@ -172,7 +191,7 @@ class PhishGuardPredictor:
         ]
 
     def predict(self, subject: str = "", sender: str = "", content: str = "") -> Dict[str, Any]:
-        """Run full hybrid inference + exact SHAP attribution."""
+        """Run full hybrid inference + exact TreeSHAP attribution."""
         features, meta = extract_email_features(subject, sender, content)
         plain_text = str(meta["plain_text"])
 
@@ -181,15 +200,11 @@ class PhishGuardPredictor:
         features["nlp_text_probability"] = round(nlp_prob, 4)
 
         X_meta = np.array([[features[n] for n in META_FEATURE_NAMES]], dtype=float)
-        model_prob = float(self.calibrated_meta.predict_proba(X_meta)[0, 1])
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            model_prob = float(self.calibrated_meta.predict_proba(X_meta)[0, 1])
 
-        shap_raw = self.explainer.shap_values(X_meta)
-        shap_vals = self._to_1d(shap_raw)
-        base_val = self.explainer.expected_value
-        if isinstance(base_val, (list, np.ndarray)):
-            base_val = float(np.asarray(base_val).ravel()[-1])
-        else:
-            base_val = float(base_val)
+        shap_vals, base_val = self._compute_shap(X_meta)
 
         shap_items: List[Dict[str, object]] = []
         for name, sv in zip(META_FEATURE_NAMES, shap_vals):
@@ -206,8 +221,6 @@ class PhishGuardPredictor:
         shap_items.sort(key=lambda x: abs(float(x["shap_value"])), reverse=True)
 
         # Count concrete corroborating phishing evidence beyond raw bag-of-words NLP score.
-        # Prevents older corpora (CEAS_08 / SpamAssassin) from causing false-positive PHISHING verdicts
-        # on modern legitimate surveys, university notices, or SaaS login notifications.
         has_corroborating_risk = any(
             [
                 features["urgency_score"] > 0,
@@ -224,7 +237,6 @@ class PhishGuardPredictor:
 
         # Classification using calibrated dual thresholds + evidence safeguard
         if model_prob >= THRESHOLD_PHISHING and has_corroborating_risk:
-            # A shortened URL alone on an academic/gov domain or low-risk text shouldn't be hard PHISHING
             only_shortener = (
                 features["obfuscated_url_flag"] > 0
                 and features["urgency_score"] == 0
