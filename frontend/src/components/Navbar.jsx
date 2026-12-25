@@ -30,15 +30,18 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-1.5 md:flex">
-            <a href="#top" className={NAV_LINK_CLASS}>
+            <Link to="/" className={NAV_LINK_CLASS}>
               Home
-            </a>
-            <a href="#features" className={NAV_LINK_CLASS}>
+            </Link>
+            <Link to="/platform?tab=features" className={NAV_LINK_CLASS}>
               Features
-            </a>
-            <a href="#how-it-works" className={NAV_LINK_CLASS}>
+            </Link>
+            <Link to="/platform?tab=workflow" className={NAV_LINK_CLASS}>
               How It Works
-            </a>
+            </Link>
+            <Link to="/platform?tab=architecture" className={NAV_LINK_CLASS}>
+              Architecture
+            </Link>
             <Link to="/dashboard" className={NAV_LINK_CLASS}>
               Dashboard
             </Link>
@@ -79,27 +82,34 @@ export default function Navbar() {
       {menuOpen && (
         <nav className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-3xl border border-white/20 bg-[#590212]/88 px-3 py-2.5 shadow-[0_14px_34px_-10px_rgba(20,0,5,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
           <div className="flex flex-col gap-1 text-sm font-medium text-[#F5E1E5]">
-            <a
-              href="#top"
+            <Link
+              to="/"
               onClick={() => setMenuOpen(false)}
               className="rounded-full px-4 py-2.5 transition-colors hover:bg-white/14 hover:text-[#FFFFFF]"
             >
               Home
-            </a>
-            <a
-              href="#features"
+            </Link>
+            <Link
+              to="/platform?tab=features"
               onClick={() => setMenuOpen(false)}
               className="rounded-full px-4 py-2.5 transition-colors hover:bg-white/14 hover:text-[#FFFFFF]"
             >
               Features
-            </a>
-            <a
-              href="#how-it-works"
+            </Link>
+            <Link
+              to="/platform?tab=workflow"
               onClick={() => setMenuOpen(false)}
               className="rounded-full px-4 py-2.5 transition-colors hover:bg-white/14 hover:text-[#FFFFFF]"
             >
               How It Works
-            </a>
+            </Link>
+            <Link
+              to="/platform?tab=architecture"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-full px-4 py-2.5 transition-colors hover:bg-white/14 hover:text-[#FFFFFF]"
+            >
+              Architecture
+            </Link>
             <Link
               to="/dashboard"
               onClick={() => setMenuOpen(false)}
