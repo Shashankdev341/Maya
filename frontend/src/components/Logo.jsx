@@ -19,7 +19,7 @@ export default function Logo({ light = false, size = 'md' }) {
           light ? 'text-[#F6F5F0]' : 'text-[#202820]'
         }`}
       >
-        Maya Jaal
+        Maya
       </span>
     </span>
   )

@@ -30,7 +30,7 @@ export default function Footer() {
 
       <div className="border-t border-[#323C33]">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-4 text-xs text-[#9AA59B] sm:flex-row sm:px-6">
-          <span>&copy; {new Date().getFullYear()} Maya Jaal Research Project. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} Maya Research Project. All rights reserved.</span>
           <span>Offline static URL inspection &middot; Transparent SHAP explainability</span>
         </div>
       </div>

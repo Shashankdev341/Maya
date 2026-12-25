@@ -1,6 +1,6 @@
-# Maya Jaal — Explainable Multimodal Phishing Detection & Threat Intelligence Framework
+# Maya — Explainable Multimodal Phishing Detection & Threat Intelligence Framework
 
-**Maya Jaal** is a full-stack cybersecurity research platform and explainable AI (XAI) detection system engineered to identify phishing emails and deceptive web artifacts under domain-shift conditions. It combines **React 19 + Tailwind CSS + Recharts**, a **FastAPI** inference backend, a **Hybrid NLP + Tabular ML pipeline** (`TF-IDF` + `Gradient Boosting` / `XGBoost` with Platt probability calibration), **TreeSHAP** local feature attribution, deterministic **cross-modal consistency verification**, and **SQLAlchemy** persistence (PostgreSQL with automatic local SQLite fallback).
+**Maya** is a full-stack cybersecurity research platform and explainable AI (XAI) detection system engineered to identify phishing emails and deceptive web artifacts under domain-shift conditions. It combines **React 19 + Tailwind CSS + Recharts**, a **FastAPI** inference backend, a **Hybrid NLP + Tabular ML pipeline** (`TF-IDF` + `Gradient Boosting` / `XGBoost` with Platt probability calibration), **TreeSHAP** local feature attribution, deterministic **cross-modal consistency verification**, and **SQLAlchemy** persistence (PostgreSQL with automatic local SQLite fallback).
 
 ---
 
@@ -36,7 +36,7 @@ python -m app.ml.train
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-- **Database Configuration**: Set `DATABASE_URL=postgresql+psycopg2://user:pass@localhost:5432/mayajaal` to connect to PostgreSQL. When unset, SQLAlchemy automatically provisions a local SQLite database at `backend/phishguard.db`.
+- **Database Configuration**: Set `DATABASE_URL=postgresql+psycopg2://user:pass@localhost:5432/maya` to connect to PostgreSQL. When unset, SQLAlchemy automatically provisions a local SQLite database at `backend/phishguard.db`.
 - **API Endpoints**:
   - `POST /api/analyze` — Hybrid ML + TreeSHAP email classification and persistence.
   - `POST /api/analyze/multimodal` — Unified multimodal inference across email, URL, headers, and HTML.

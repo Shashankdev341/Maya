@@ -63,4 +63,4 @@ class MultimodalAnalysisResult(BaseModel):
     consistency_checks: List[ConsistencyCheck] = Field(default_factory=list)
     evidence: List[EvidenceItem] = Field(default_factory=list)
     explanation: str = ""
-    model_version: str = "mayajaal-multimodal-v1"
+    model_version: str = "maya-multimodal-v1"

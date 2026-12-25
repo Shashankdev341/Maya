@@ -333,7 +333,7 @@ export default function LandingPage() {
               Built for accuracy and human clarity
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#434D44]">
-              Traditional filters hide their reasoning behind opaque labels. Maya Jaal pairs reliable classification with feature-level transparency.
+              Traditional filters hide their reasoning behind opaque labels. Maya pairs reliable classification with feature-level transparency.
             </p>
           </Reveal>
 
@@ -364,7 +364,7 @@ export default function LandingPage() {
               Workflow
             </p>
             <h2 className="mt-2 text-3xl font-bold text-[#202820]">
-              How Maya Jaal Works
+              How Maya Works
             </h2>
           </Reveal>
 

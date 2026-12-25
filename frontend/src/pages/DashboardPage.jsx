@@ -264,7 +264,7 @@ export default function DashboardPage() {
                     No analysis records yet
                   </h2>
                   <p className="mx-auto mt-2 max-w-md text-sm text-[#5E685F]">
-                    Maya Jaal never displays fabricated statistics. Analyse your first email to populate live charts and detection history here.
+                    Maya never displays fabricated statistics. Analyse your first email to populate live charts and detection history here.
                   </p>
                   <Link
                     to="/analyze"
