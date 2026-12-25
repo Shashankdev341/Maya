@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import PlatformPage from './pages/PlatformPage.jsx'
 import AnalysisPage from './pages/AnalysisPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 
@@ -32,6 +33,7 @@ export default function App() {
         <ErrorBoundary>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/platform" element={<PlatformPage />} />
             <Route path="/analyze" element={<AnalysisPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="*" element={<NotFoundPage />} />
