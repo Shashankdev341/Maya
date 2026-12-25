@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
+import BrandWatermark from '../components/BrandWatermark.jsx'
 import IntroSplash, { hasSeenIntro } from '../components/IntroSplash.jsx'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -142,7 +143,8 @@ export default function LandingPage() {
   const activeSignal = INSPECTION_SIGNALS[signalIdx]
 
   return (
-    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <BrandWatermark />
       <IntroSplash open={showIntro} onClose={() => setShowIntro(false)} />
       <Navbar />
 

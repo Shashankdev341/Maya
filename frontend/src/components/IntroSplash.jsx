@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ShieldCheck, Volume2, VolumeX } from 'lucide-react'
+import { Volume2, VolumeX } from 'lucide-react'
 
 const PLAYBACK_RATE = 0.85
 
@@ -179,8 +179,8 @@ export default function IntroSplash({ open, onClose }) {
               transition={{ duration: 0.55, delay: 0.1 }}
               className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-[#590212]/65 px-3.5 py-2 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#C00425] text-[#FFFFFF]">
-                <ShieldCheck size={15} strokeWidth={2} />
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FFFFFF] p-0.5 shadow-xs">
+                <img src="/maya-logo-mark.png" alt="Maya logo" className="h-full w-full object-contain" />
               </span>
               <span className="font-[Manrope] text-sm font-bold tracking-tight text-[#FFFFFF] sm:text-base">
                 Maya

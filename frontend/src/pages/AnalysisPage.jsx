@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { analyzeEmail, analyzeEml, analyzeMultimodal, analyzeScreenshot } from '../api/client.js'
 import AppSidebar from '../components/AppSidebar.jsx'
+import BrandWatermark from '../components/BrandWatermark.jsx'
 import RiskGauge from '../components/RiskGauge.jsx'
 import ShapChart from '../components/ShapChart.jsx'
 import VerdictBadge from '../components/VerdictBadge.jsx'
@@ -192,10 +193,11 @@ export default function AnalysisPage() {
   const htmlFeats = mm?.modalities?.html?.available ? mm.modalities.html.features : null
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-muted)] md:flex-row">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-muted)] md:flex-row">
+      <BrandWatermark offsetForSidebar />
       <AppSidebar />
 
-      <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-14 lg:py-10">
+      <main className="relative z-10 min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-14 lg:py-10">
         <div className="mx-auto max-w-4xl">
           {/* Header + compact modality session tracker */}
           <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
