@@ -4,23 +4,23 @@ const META = {
   PHISHING: {
     label: 'PHISHING DETECTED',
     shortLabel: 'Phishing',
-    classes: 'border-[#B85D50]/35 bg-[#B85D50]/10 text-[#923E33]',
+    classes: 'border-[var(--danger)]/45 bg-[var(--danger)]/12 text-[var(--danger-text)]',
     icon: ShieldAlert,
-    dot: 'bg-[#B85D50]',
+    dot: 'bg-[var(--danger)]',
   },
   SUSPICIOUS: {
     label: 'SUSPICIOUS EMAIL',
     shortLabel: 'Suspicious',
-    classes: 'border-[#C58A4B]/40 bg-[#C58A4B]/12 text-[#8E5D26]',
+    classes: 'border-[var(--warn)]/45 bg-[var(--warn)]/12 text-[var(--warn-text)]',
     icon: AlertTriangle,
-    dot: 'bg-[#C58A4B]',
+    dot: 'bg-[var(--warn)]',
   },
   LEGITIMATE: {
     label: 'LEGITIMATE EMAIL',
     shortLabel: 'Legitimate',
-    classes: 'border-[#54745A]/35 bg-[#54745A]/12 text-[#3B5540]',
+    classes: 'border-[var(--safe)]/40 bg-[var(--safe)]/12 text-[var(--safe-text)]',
     icon: ShieldCheck,
-    dot: 'bg-[#54745A]',
+    dot: 'bg-[var(--safe)]',
   },
 }
 

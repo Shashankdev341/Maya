@@ -50,11 +50,11 @@ function StatusPill({ label, active }) {
     <span
       className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
         active
-          ? 'border-[#54745A]/40 bg-[#54745A]/10 text-[#3B5540]'
-          : 'border-[#D5D3C8] bg-[#F6F5F0] text-[#6B746C]'
+          ? 'border-[#C00425]/40 bg-[#C00425]/10 text-[var(--brand-text)]'
+          : 'border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink-subtle)]'
       }`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[#54745A]' : 'bg-[#9CA3AF]'}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[#C00425]' : 'bg-[#9CA3AF]'}`} />
       {label}: {active ? 'Available' : 'Missing'}
     </span>
   )
@@ -125,113 +125,113 @@ export default function MultimodalPanel() {
 
   const verdictStyle =
     result?.verdict === 'phishing'
-      ? 'border-t-4 border-t-[#B85D50]'
+      ? 'border-t-4 border-t-[var(--danger)]'
       : result?.verdict === 'legitimate'
-        ? 'border-t-4 border-t-[#54745A]'
-        : 'border-t-4 border-t-[#C58A4B]'
+        ? 'border-t-4 border-t-[var(--safe)]'
+        : 'border-t-4 border-t-[var(--warn)]'
 
   return (
     <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
-        className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-4 shadow-xs sm:p-7"
+        className="rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-xs sm:p-7"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              <FileUp size={13} /> Upload .eml File <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              <FileUp size={13} /> Upload .eml File <span className="font-normal normal-case text-[var(--ink-muted)]">(optional)</span>
             </label>
             <input
               type="file"
               accept=".eml,message/rfc822"
               onChange={(e) => setEmlFile(e.target.files?.[0] || null)}
-              className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3 py-2 text-xs text-[#202820] file:mr-3 file:rounded-sm file:border-0 file:bg-[#54745A] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[#F6F5F0]"
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink)] file:mr-3 file:rounded-sm file:border-0 file:bg-[#C00425] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[#FFFFFF]"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              <Globe size={13} /> Destination URL <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              <Globe size={13} /> Destination URL <span className="font-normal normal-case text-[var(--ink-muted)]">(optional)</span>
             </label>
             <input
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="e.g. http://fake-paypal.xyz/login"
-              className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              Email Subject <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              Email Subject <span className="font-normal normal-case text-[var(--ink-muted)]">(optional)</span>
             </label>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Urgent Account Verification"
-              className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              Sender <span className="font-normal normal-case text-[#5E685F]">(optional)</span>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              Sender <span className="font-normal normal-case text-[var(--ink-muted)]">(optional)</span>
             </label>
             <input
               type="text"
               value={sender}
               onChange={(e) => setSender(e.target.value)}
               placeholder="e.g. security@paypal-alert.xyz"
-              className="w-full rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="mt-4">
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-            <Mail size={13} /> Email Body <span className="font-normal normal-case text-[#5E685F]">(optional if uploading .eml or URL/HTML)</span>
+          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+            <Mail size={13} /> Email Body <span className="font-normal normal-case text-[var(--ink-muted)]">(optional if uploading .eml or URL/HTML)</span>
           </label>
           <textarea
             rows={4}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Paste email text here..."
-            className="w-full resize-y rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2.5 text-sm text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+            className="w-full resize-y rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
           />
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              Raw Email Headers <span className="font-normal normal-case text-[#5E685F]">(SPF/DKIM/DMARC, Reply-To)</span>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              Raw Email Headers <span className="font-normal normal-case text-[var(--ink-muted)]">(SPF/DKIM/DMARC, Reply-To)</span>
             </label>
             <textarea
               rows={4}
               value={headersText}
               onChange={(e) => setHeadersText(e.target.value)}
               placeholder={'From: security@paypal.com\nReply-To: attacker@evil.xyz\nAuthentication-Results: mx; spf=fail; dmarc=fail'}
-              className="w-full resize-y rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2 font-mono text-xs text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+              className="w-full resize-y rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 font-mono text-xs text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#434D44]">
-              <Code2 size={13} /> Website HTML <span className="font-normal normal-case text-[#5E685F]">(static DOM inspection)</span>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+              <Code2 size={13} /> Website HTML <span className="font-normal normal-case text-[var(--ink-muted)]">(static DOM inspection)</span>
             </label>
             <textarea
               rows={4}
               value={htmlContent}
               onChange={(e) => setHtmlContent(e.target.value)}
               placeholder={'<form action="https://collector.bad.xyz"><input type="password"></form>'}
-              className="w-full resize-y rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] px-3.5 py-2 font-mono text-xs text-[#202820] placeholder-[#6B746C] focus:border-[#54745A] focus:outline-none"
+              className="w-full resize-y rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 font-mono text-xs text-[var(--ink)] placeholder-[#5E5E5E] focus:border-[#C00425] focus:outline-none"
             />
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-sm border border-[#B85D50]/40 bg-[#B85D50]/10 px-4 py-3 text-sm text-[#8F3C31]">
+          <div className="mt-4 flex items-start gap-2 rounded-sm border border-[#C00425]/40 bg-[#C00425]/10 px-4 py-3 text-sm text-[var(--brand-text)]">
             <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
@@ -242,7 +242,7 @@ export default function MultimodalPanel() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] disabled:opacity-70"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#C00425] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#5B0313] disabled:opacity-70"
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Layers size={16} />}
               {loading ? 'Analysing...' : 'Run Multimodal Analysis'}
@@ -251,7 +251,7 @@ export default function MultimodalPanel() {
               type="button"
               onClick={handleClear}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-4 py-2.5 text-sm font-medium text-[#434D44] hover:bg-[#E8E7DF]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--border)]"
             >
               <RotateCcw size={15} />
               Clear
@@ -262,7 +262,7 @@ export default function MultimodalPanel() {
             type="button"
             onClick={handleSample}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#C58A4B]/50 bg-[#C58A4B]/10 px-4 py-2.5 text-sm font-medium text-[#7C5020] hover:bg-[#C58A4B]/20"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#B56A1E]/50 bg-[#B56A1E]/10 px-4 py-2.5 text-sm font-medium text-[var(--warn-text)] hover:bg-[#B56A1E]/20"
           >
             <FlaskConical size={15} />
             Load Multimodal Sample
@@ -272,27 +272,27 @@ export default function MultimodalPanel() {
 
       {result && (
         <section className="space-y-5" aria-label="Multimodal analysis results">
-          <div className={`rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5 sm:p-7 ${verdictStyle}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E7DF] pb-4">
+          <div className={`rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-7 ${verdictStyle}`}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#5E685F]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                   Multimodal Verdict &middot; Uncertainty: {result.uncertainty_state}
                 </p>
-                <h2 className="mt-1 text-2xl font-bold uppercase text-[#202820]">{result.verdict}</h2>
+                <h2 className="mt-1 text-2xl font-bold uppercase text-[var(--ink)]">{result.verdict}</h2>
               </div>
               {result.probability_phishing !== null && result.probability_phishing !== undefined && (
                 <div className="text-right">
-                  <p className="text-xs text-[#5E685F]">
+                  <p className="text-xs text-[var(--ink-muted)]">
                     {result.calibration_applied ? 'Calibrated Probability' : 'Model Probability'}
                   </p>
-                  <p className="text-2xl font-bold text-[#202820]">
+                  <p className="text-2xl font-bold text-[var(--ink)]">
                     {(result.probability_phishing * 100).toFixed(1)}%
                   </p>
                 </div>
               )}
             </div>
 
-            <p className="mt-4 text-sm text-[#434D44]">{result.explanation}</p>
+            <p className="mt-4 text-sm text-[var(--ink-soft)]">{result.explanation}</p>
 
             <div className="mt-4 flex flex-wrap gap-2">
               {Object.entries(result.modality_availability || {}).map(([name, active]) => (
@@ -302,26 +302,26 @@ export default function MultimodalPanel() {
           </div>
 
           {/* Consistency Checks */}
-          <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5 sm:p-6">
-            <h3 className="text-base font-bold text-[#202820]">Cross-Modal Consistency Checks</h3>
+          <div className="rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6">
+            <h3 className="text-base font-bold text-[var(--ink)]">Cross-Modal Consistency Checks</h3>
             <div className="mt-3 space-y-2.5">
               {(result.consistency_checks || []).map((chk) => (
                 <div
                   key={chk.check_name}
-                  className="flex items-start gap-2.5 rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] px-3.5 py-2.5 text-sm"
+                  className="flex items-start gap-2.5 rounded-sm border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm"
                 >
                   {chk.status === 'inconsistent' ? (
-                    <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[#B85D50]" />
+                    <ShieldAlert size={16} className="mt-0.5 shrink-0 text-[var(--brand)]" />
                   ) : chk.status === 'consistent' ? (
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#54745A]" />
+                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--safe)]" />
                   ) : (
-                    <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#C58A4B]" />
+                    <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[var(--warn)]" />
                   )}
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#202820]">
-                      {chk.check_name} <span className="text-xs font-normal uppercase text-[#5E685F]">({chk.status})</span>
+                    <p className="font-semibold text-[var(--ink)]">
+                      {chk.check_name} <span className="text-xs font-normal uppercase text-[var(--ink-muted)]">({chk.status})</span>
                     </p>
-                    <p className="text-xs text-[#434D44]">{chk.description}</p>
+                    <p className="text-xs text-[var(--ink-soft)]">{chk.description}</p>
                   </div>
                 </div>
               ))}
@@ -329,28 +329,28 @@ export default function MultimodalPanel() {
           </div>
 
           {/* Evidence by Modality */}
-          <div className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-5 sm:p-6">
-            <h3 className="text-base font-bold text-[#202820]">Extracted Evidence</h3>
+          <div className="rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6">
+            <h3 className="text-base font-bold text-[var(--ink)]">Extracted Evidence</h3>
             {result.evidence?.length ? (
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {result.evidence.map((ev, idx) => (
                   <div
                     key={idx}
-                    className="rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] px-3.5 py-2.5 text-xs"
+                    className="rounded-sm border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold uppercase text-[#5E685F]">{ev.modality}</span>
-                      <span className="rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-1.5 py-0.5 text-[10px] font-medium uppercase text-[#434D44]">
+                      <span className="font-semibold uppercase text-[var(--ink-muted)]">{ev.modality}</span>
+                      <span className="rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium uppercase text-[var(--ink-soft)]">
                         {ev.direction}
                       </span>
                     </div>
-                    <p className="mt-1 font-medium text-[#202820]">{ev.feature}</p>
-                    <p className="mt-0.5 text-[#434D44]">{ev.description}</p>
+                    <p className="mt-1 font-medium text-[var(--ink)]">{ev.feature}</p>
+                    <p className="mt-0.5 text-[var(--ink-soft)]">{ev.description}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-[#5E685F]">No notable risk or authentication evidence extracted.</p>
+              <p className="mt-2 text-sm text-[var(--ink-muted)]">No notable risk or authentication evidence extracted.</p>
             )}
           </div>
         </section>

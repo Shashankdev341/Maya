@@ -1,16 +1,19 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-ivory: #f6f5f0;
-  --color-ivory-card: #fcfbf8;
-  --color-charcoal: #202820;
-  --color-charcoal-soft: #434d44;
-  --color-forest: #54745a;
-  --color-forest-dark: #3f5944;
-  --color-amber-muted: #c58a4b;
-  --color-brick: #b85d50;
-  --color-stone: #e8e7df;
-  --color-stone-dark: #d5d3c8;
+  --color-ivory: #f2f2f2;
+  --color-ivory-card: #ffffff;
+  --color-charcoal: #0d0d0d;
+  --color-charcoal-soft: #2e2e2e;
+  --color-forest: #c00425;
+  --color-forest-dark: #5b0313;
+  --color-ruby: #bf0536;
+  --color-amber-muted: #b56a1e;
+  --color-brick: #c00425;
+  --color-safe: #1d6b48;
+  --color-stone: #d9d9d9;
+  --color-stone-dark: #c4c4c4;
 
   --font-heading: "Manrope", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -18,18 +21,69 @@
 
 :root {
   color-scheme: light;
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-muted: #e6e6e6;
+  --border: #d9d9d9;
+  --border-strong: #c4c4c4;
+  --border-mid: #c9c9c9;
+  --border-soft: #cccccc;
+  --ink: #0d0d0d;
+  --ink-soft: #2e2e2e;
+  --ink-muted: #525252;
+  --ink-subtle: #5e5e5e;
+  --ink-faint: #6b6b6b;
+  --ink-placeholder: #7a7a7a;
+  --brand: #c00425;
+  --brand-hover: #5b0313;
+  --brand-mid: #9e0420;
+  --brand-text: #5b0313;
+  --safe: #1d6b48;
+  --safe-text: #144d33;
+  --warn: #b56a1e;
+  --warn-text: #7a4510;
+  --danger: #c00425;
+  --danger-text: #5b0313;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface-muted: #1f1f1f;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --border-mid: #333333;
+  --border-soft: #303030;
+  --ink: #f2f2f2;
+  --ink-soft: #d4d4d4;
+  --ink-muted: #a3a3a3;
+  --ink-subtle: #949494;
+  --ink-faint: #858585;
+  --ink-placeholder: #737373;
+  --brand: #d90b2f;
+  --brand-hover: #7d061b;
+  --brand-mid: #bf0536;
+  --brand-text: #ff6b81;
+  --safe: #2ea36e;
+  --safe-text: #52c992;
+  --warn: #e08e36;
+  --warn-text: #f0a854;
+  --danger: #e5324e;
+  --danger-text: #ff6b81;
 }
 
 html {
-  background-color: #f6f5f0;
+  background-color: var(--bg);
   overscroll-behavior-y: none;
 }
 
 body {
-  background-color: #f6f5f0;
-  color: #202820;
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: "Inter", system-ui, sans-serif;
   overflow-x: clip;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -37,9 +91,78 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* Blend off-white paper edges of hero illustration cleanly onto #F6F5F0 */
+/* Blend hero illustration cleanly onto #F2F2F2 plate in both light and dark modes */
 .hero-illustration {
   mix-blend-mode: multiply;
+}
+
+.hero-art-plate {
+  background-color: #f2f2f2;
+  border-color: var(--border);
+}
+
+/* Theme-aware elevation classes for /analyze (no harsh white halos in dark mode) */
+.neu-card {
+  border-radius: 1rem;
+  background-color: var(--surface-muted);
+  box-shadow: 8px 8px 18px #c9c9c9, -8px -8px 18px #ffffff;
+}
+.neu-inset {
+  border-radius: 0.75rem;
+  background-color: var(--surface-muted);
+  box-shadow: inset 3px 3px 7px #c9c9c9, inset -3px -3px 7px #ffffff;
+}
+.neu-pill {
+  border-radius: 0.75rem;
+  background-color: var(--surface-muted);
+  box-shadow: inset 2px 2px 5px #c9c9c9, inset -2px -2px 5px #ffffff;
+}
+.neu-btn {
+  border-radius: 0.75rem;
+  background-color: #c00425;
+  color: #ffffff;
+  box-shadow: 4px 4px 10px #c4c4c4, -4px -4px 10px #ffffff;
+}
+.neu-btn:hover { background-color: #9e0420; }
+.neu-btn:active { box-shadow: inset 2px 2px 6px #5b0313; }
+.neu-btn-ghost {
+  border-radius: 0.75rem;
+  background-color: var(--surface-muted);
+  color: var(--ink-soft);
+  box-shadow: 4px 4px 10px #c9c9c9, -4px -4px 10px #ffffff;
+}
+.neu-btn-ghost:hover { color: var(--ink); }
+.neu-btn-ghost:active { box-shadow: inset 2px 2px 5px #c9c9c9, inset -2px -2px 5px #ffffff; }
+
+html.dark .neu-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+html.dark .neu-inset {
+  background-color: #0d0d0d;
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+html.dark .neu-pill {
+  background-color: #1f1f1f;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+html.dark .neu-btn {
+  background-color: #c00425;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+html.dark .neu-btn-ghost {
+  background-color: #1f1f1f;
+  color: #e0e0e0;
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}
+html.dark .neu-btn-ghost:hover {
+  border-color: #c00425;
+  color: #ffffff;
 }
 
 @keyframes phishguard-scan {

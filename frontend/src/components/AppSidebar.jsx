@@ -1,6 +1,7 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Code2, Globe, LayoutDashboard, Mail, MailSearch, Shield, User } from 'lucide-react'
 import Logo from './Logo.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 const ANALYSIS_SUBITEMS = [
   { mode: 'email', label: 'Email Content', shortLabel: 'Email', icon: Mail },
@@ -16,22 +17,25 @@ export default function AppSidebar() {
   const isAnalyze = pathname === '/analyze'
 
   return (
-    <aside className="sticky top-0 z-20 flex w-full flex-col border-b border-[#323C33] bg-[#202820] text-[#E8E7DF] md:h-screen md:w-64 md:shrink-0 md:self-start md:border-r md:border-b-0">
+    <aside className="sticky top-0 z-20 flex w-full flex-col border-b border-[#242424] bg-[#080808] text-[#D9D9D9] md:h-screen md:w-64 md:shrink-0 md:self-start md:border-r md:border-b-0">
       {/* Brand header */}
-      <div className="flex items-center justify-between px-4 py-3 sm:px-6 md:block md:border-b md:border-[#323C33] md:py-5">
+      <div className="flex items-center justify-between px-4 py-3 sm:px-6 md:block md:border-b md:border-[#242424] md:py-5">
         <Link
           to="/"
-          className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#54745A]"
+          className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C00425]"
         >
           <Logo light size="sm" />
         </Link>
-        <p className="mt-1 hidden text-[11px] uppercase tracking-wider text-[#9AA59B] md:block">
+        <p className="mt-1 hidden text-[11px] uppercase tracking-wider text-[#A3A3A3] md:block">
           Security Research Suite
         </p>
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-[#A8B2A9] md:hidden">
-          <User size={13} strokeWidth={1.8} />
-          Analyst
-        </span>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle variant="sidebar" />
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#BDBDBD]">
+            <User size={13} strokeWidth={1.8} />
+            Analyst
+          </span>
+        </div>
       </div>
 
       {/* Mobile compact navigation (<768px) */}
@@ -41,8 +45,8 @@ export default function AppSidebar() {
             to="/analyze?mode=email"
             className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-colors ${
               isAnalyze
-                ? 'bg-[#54745A] text-[#F6F5F0]'
-                : 'bg-[#2C362D] text-[#C8CEC9] hover:text-[#F6F5F0]'
+                ? 'bg-[#C00425] text-[#F2F2F2]'
+                : 'bg-[#161616] text-[#E0E0E0] hover:text-[#F2F2F2]'
             }`}
           >
             <MailSearch size={15} strokeWidth={1.8} className="shrink-0" />
@@ -52,8 +56,8 @@ export default function AppSidebar() {
             to="/dashboard"
             className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-colors ${
               pathname === '/dashboard'
-                ? 'bg-[#54745A] text-[#F6F5F0]'
-                : 'bg-[#2C362D] text-[#C8CEC9] hover:text-[#F6F5F0]'
+                ? 'bg-[#C00425] text-[#F2F2F2]'
+                : 'bg-[#161616] text-[#E0E0E0] hover:text-[#F2F2F2]'
             }`}
           >
             <LayoutDashboard size={15} strokeWidth={1.8} className="shrink-0" />
@@ -63,7 +67,7 @@ export default function AppSidebar() {
 
         {/* Compact horizontal mode tabs only when on /analyze */}
         {isAnalyze && (
-          <div className="mt-2 grid grid-cols-4 gap-1 border-t border-[#323C33] pt-2">
+          <div className="mt-2 grid grid-cols-4 gap-1 border-t border-[#242424] pt-2">
             {ANALYSIS_SUBITEMS.map(({ mode, shortLabel, icon: Icon }) => {
               const active = activeMode === mode
               return (
@@ -72,8 +76,8 @@ export default function AppSidebar() {
                   to={`/analyze?mode=${mode}`}
                   className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-sm px-2 py-1.5 text-[11px] font-medium transition-colors ${
                     active
-                      ? 'bg-[#3A4D3E] text-[#F6F5F0] ring-1 ring-[#54745A]'
-                      : 'text-[#A8B2A9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+                      ? 'bg-[#5B0313] text-[#F2F2F2] ring-1 ring-[#C00425]'
+                      : 'text-[#BDBDBD] hover:bg-[#161616] hover:text-[#F2F2F2]'
                   }`}
                 >
                   <Icon size={12} strokeWidth={1.8} className="shrink-0" />
@@ -91,15 +95,15 @@ export default function AppSidebar() {
           to="/analyze?mode=email"
           className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
             isAnalyze
-              ? 'bg-[#2C362D] text-[#F6F5F0]'
-              : 'text-[#C8CEC9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+              ? 'bg-[#161616] text-[#F2F2F2]'
+              : 'text-[#E0E0E0] hover:bg-[#161616] hover:text-[#F2F2F2]'
           }`}
         >
           <MailSearch size={16} strokeWidth={1.8} className="shrink-0" />
           <span>Email Analysis</span>
         </Link>
 
-        <div className="mt-1 mb-2 ml-4 flex flex-col gap-1 border-l border-[#344035] pl-3">
+        <div className="mt-1 mb-2 ml-4 flex flex-col gap-1 border-l border-[#1A1A1A] pl-3">
           {ANALYSIS_SUBITEMS.map(({ mode, label, icon: Icon }) => {
             const active = isAnalyze && activeMode === mode
             return (
@@ -108,8 +112,8 @@ export default function AppSidebar() {
                 to={`/analyze?mode=${mode}`}
                 className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
                   active
-                    ? 'bg-[#54745A] text-[#F6F5F0] shadow-xs'
-                    : 'text-[#A8B2A9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+                    ? 'bg-[#C00425] text-[#F2F2F2] shadow-xs'
+                    : 'text-[#BDBDBD] hover:bg-[#161616] hover:text-[#F2F2F2]'
                 }`}
               >
                 <Icon size={14} strokeWidth={1.8} className="shrink-0" />
@@ -123,8 +127,8 @@ export default function AppSidebar() {
           to="/dashboard"
           className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
             pathname === '/dashboard'
-              ? 'bg-[#54745A] text-[#F6F5F0]'
-              : 'text-[#C8CEC9] hover:bg-[#2C362D] hover:text-[#F6F5F0]'
+              ? 'bg-[#C00425] text-[#F2F2F2]'
+              : 'text-[#E0E0E0] hover:bg-[#161616] hover:text-[#F2F2F2]'
           }`}
         >
           <LayoutDashboard size={16} strokeWidth={1.8} className="shrink-0" />
@@ -132,15 +136,18 @@ export default function AppSidebar() {
         </Link>
       </nav>
 
-      <div className="hidden border-t border-[#323C33] px-5 py-4 md:block">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3E4A3F] bg-[#2C362D] text-[#E8E7DF]">
-            <User size={16} strokeWidth={1.8} />
+      <div className="hidden border-t border-[#242424] px-5 py-4 md:block">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1F1F1F] bg-[#161616] text-[#D9D9D9]">
+              <User size={16} strokeWidth={1.8} />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-[#F2F2F2]">Security Analyst</p>
+              <p className="truncate text-xs text-[#A3A3A3]">Research Workspace</p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-[#F6F5F0]">Security Analyst</p>
-            <p className="truncate text-xs text-[#9AA59B]">Research Workspace</p>
-          </div>
+          <ThemeToggle variant="sidebar" />
         </div>
       </div>
     </aside>

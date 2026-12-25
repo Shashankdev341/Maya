@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
+import IntroSplash, { hasSeenIntro } from '../components/IntroSplash.jsx'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -122,46 +123,56 @@ function Reveal({ children, delay = 0, y = 14, className = '' }) {
 
 export default function LandingPage() {
   const [signalIdx, setSignalIdx] = useState(0)
+  const [showIntro, setShowIntro] = useState(() => !hasSeenIntro())
+
   useEffect(() => {
+    const onReplay = () => setShowIntro(true)
+    window.addEventListener('maya:replay-intro', onReplay)
+    return () => window.removeEventListener('maya:replay-intro', onReplay)
+  }, [])
+
+  useEffect(() => {
+    if (showIntro) return
     const timer = setInterval(() => {
       setSignalIdx((prev) => (prev + 1) % INSPECTION_SIGNALS.length)
     }, 3200)
     return () => clearInterval(timer)
-  }, [])
+  }, [showIntro])
 
   const activeSignal = INSPECTION_SIGNALS[signalIdx]
 
   return (
-    <div id="top" className="min-h-screen bg-[#F6F5F0] text-[#202820]">
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <IntroSplash open={showIntro} onClose={() => setShowIntro(false)} />
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-x-clip border-b border-[#E8E7DF]">
+      <section className="relative overflow-x-clip border-b border-[var(--border)]">
         {/* Very subtle architectural grid lines in top-right background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, #E8E7DF 1px, transparent 1px), linear-gradient(to bottom, #E8E7DF 1px, transparent 1px)',
+              'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
             backgroundSize: '72px 72px',
             maskImage: 'radial-gradient(ellipse 60% 70% at 75% 45%, black 15%, transparent 75%)',
           }}
         />
 
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-24">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-20 lg:grid-cols-12 lg:gap-12 lg:pt-32 lg:pb-24">
           <div className="min-w-0 lg:col-span-6">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EASE }}
-              className="inline-flex max-w-full items-center gap-2 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-3 py-1 text-[11px] font-medium tracking-wide text-[#54745A] sm:text-xs"
+              className="inline-flex max-w-full items-center gap-2 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-[11px] font-medium tracking-wide text-[var(--brand)] sm:text-xs"
             >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#54745A]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C00425]" />
               Explainable AI &middot; Cybersecurity Research
             </motion.p>
 
-            <h1 className="mt-5 break-words text-[1.9rem] font-bold leading-[1.12] text-[#202820] sm:mt-6 sm:text-5xl sm:leading-[1.1]">
+            <h1 className="mt-5 break-words text-[1.9rem] font-bold leading-[1.12] text-[var(--ink)] sm:mt-6 sm:text-5xl sm:leading-[1.1]">
               <motion.span
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -174,7 +185,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.18, ease: EASE }}
-                className="block text-[#54745A]"
+                className="block text-[var(--brand)]"
               >
                 Understand Every Threat.
               </motion.span>
@@ -184,7 +195,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.28, ease: EASE }}
-              className="mt-4 max-w-xl text-sm leading-relaxed text-[#434D44] sm:mt-5 sm:text-base"
+              className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-soft)] sm:mt-5 sm:text-base"
             >
               An Explainable AI-powered phishing detection platform designed to identify suspicious emails and provide transparent, understandable security insights.
             </motion.p>
@@ -197,14 +208,14 @@ export default function LandingPage() {
             >
               <Link
                 to="/analyze"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#54745A] px-5 py-2.5 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] sm:w-auto"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C00425] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#5B0313] sm:w-auto"
               >
                 Start Analysing
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex w-full items-center justify-center rounded-md border border-[#D5D3C8] bg-[#FCFBF8] px-5 py-2.5 text-sm font-medium text-[#202820] transition-colors hover:bg-[#E8E7DF] sm:w-auto"
+                className="inline-flex w-full items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--border)] sm:w-auto"
               >
                 Learn More
               </a>
@@ -215,16 +226,16 @@ export default function LandingPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.48, ease: EASE }}
-              className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E8E7DF] pt-5 text-xs font-medium text-[#5E685F]"
+              className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border)] pt-5 text-xs font-medium text-[var(--ink-muted)]"
             >
               <span className="inline-flex items-center gap-1.5">
-                <Check size={13} className="text-[#54745A]" /> Real SHAP Attribution
+                <Check size={13} className="text-[var(--brand)]" /> Real SHAP Attribution
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check size={13} className="text-[#54745A]" /> Offline Static URL Checks
+                <Check size={13} className="text-[var(--brand)]" /> Offline Static URL Checks
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check size={13} className="text-[#54745A]" /> 3-Tier Verdict System
+                <Check size={13} className="text-[var(--brand)]" /> 3-Tier Verdict System
               </span>
             </motion.div>
           </div>
@@ -237,20 +248,20 @@ export default function LandingPage() {
               transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
               className="relative"
             >
-              <div className="relative overflow-hidden rounded-sm border border-[#D5D3C8] bg-[#F6F5F0] p-4 shadow-[0_14px_38px_-24px_rgba(32,40,32,0.28)]">
+              <div className="relative overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg)] p-4 shadow-[0_14px_38px_-24px_rgba(32,40,32,0.28)]">
                 {/* Corner drafting ticks */}
-                <span aria-hidden="true" className="absolute top-0 left-0 h-3.5 w-3.5 border-t-2 border-l-2 border-[#202820]" />
-                <span aria-hidden="true" className="absolute top-0 right-0 h-3.5 w-3.5 border-t-2 border-r-2 border-[#54745A]" />
-                <span aria-hidden="true" className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-[#54745A]" />
-                <span aria-hidden="true" className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b-2 border-r-2 border-[#202820]" />
+                <span aria-hidden="true" className="absolute top-0 left-0 h-3.5 w-3.5 border-t-2 border-l-2 border-[var(--ink)]" />
+                <span aria-hidden="true" className="absolute top-0 right-0 h-3.5 w-3.5 border-t-2 border-r-2 border-[#C00425]" />
+                <span aria-hidden="true" className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-[#C00425]" />
+                <span aria-hidden="true" className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b-2 border-r-2 border-[var(--ink)]" />
 
                 {/* Subtle GPU-composited vertical verification hairline sweep */}
-                <div className="relative overflow-hidden">
+                <div className="hero-art-plate relative overflow-hidden rounded-sm border">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-2 inset-y-4 z-10 overflow-hidden"
                   >
-                    <div className="scan-hairline h-[1px] w-full bg-gradient-to-r from-transparent via-[#54745A]/75 to-transparent" />
+                    <div className="scan-hairline h-[1px] w-full bg-gradient-to-r from-transparent via-[#C00425]/75 to-transparent" />
                   </div>
 
                   <img
@@ -261,9 +272,9 @@ export default function LandingPage() {
                 </div>
 
                 {/* Quiet inspection-layer readout cycling through real analysis dimensions */}
-                <div className="mt-2 flex items-center justify-between border-t border-[#E8E7DF] pt-3">
+                <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#54745A]">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--brand)]">
                       Inspection Layer &middot; 0{signalIdx + 1}/04
                     </p>
                     <div className="relative h-5 overflow-hidden">
@@ -274,10 +285,10 @@ export default function LandingPage() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.35, ease: EASE }}
-                          className="truncate text-xs font-medium text-[#202820]"
+                          className="truncate text-xs font-medium text-[var(--ink)]"
                         >
                           {activeSignal.label}{' '}
-                          <span className="font-normal text-[#5E685F]">&mdash; {activeSignal.detail}</span>
+                          <span className="font-normal text-[var(--ink-muted)]">&mdash; {activeSignal.detail}</span>
                         </motion.p>
                       </AnimatePresence>
                     </div>
@@ -294,7 +305,7 @@ export default function LandingPage() {
                       >
                         <span
                           className={`block h-1.5 transition-all duration-300 ${
-                            i === signalIdx ? 'w-5 bg-[#54745A]' : 'w-1.5 bg-[#D5D3C8] hover:bg-[#54745A]/50'
+                            i === signalIdx ? 'w-5 bg-[#C00425]' : 'w-1.5 bg-[#C4C4C4] hover:bg-[#C00425]/50'
                           }`}
                         />
                       </button>
@@ -308,14 +319,14 @@ export default function LandingPage() {
       </section>
 
       {/* Subtle Research Signal Ribbon */}
-      <div className="overflow-hidden border-b border-[#E8E7DF] bg-[#EFEEE8] py-3.5" aria-hidden="true">
+      <div className="overflow-hidden border-b border-[var(--border)] bg-[var(--surface-muted)] py-3.5" aria-hidden="true">
         <div className="marquee-track">
           {[...RIBBON_ITEMS, ...RIBBON_ITEMS].map((item, idx) => (
             <span
               key={`${item}-${idx}`}
-              className="mx-7 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#434D44]"
+              className="mx-7 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-soft)]"
             >
-              <span className="h-1 w-1 bg-[#54745A]" />
+              <span className="h-1 w-1 bg-[#C00425]" />
               {item}
             </span>
           ))}
@@ -323,16 +334,16 @@ export default function LandingPage() {
       </div>
 
       {/* Features Section */}
-      <section id="features" className="border-b border-[#E8E7DF] py-14 sm:py-20">
+      <section id="features" className="scroll-mt-24 border-b border-[var(--border)] py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand)]">
               Capabilities
             </p>
-            <h2 className="mt-2 text-3xl font-bold text-[#202820]">
+            <h2 className="mt-2 text-3xl font-bold text-[var(--ink)]">
               Built for accuracy and human clarity
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#434D44]">
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">
               Traditional filters hide their reasoning behind opaque labels. Maya pairs reliable classification with feature-level transparency.
             </p>
           </Reveal>
@@ -340,14 +351,14 @@ export default function LandingPage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map(({ icon: Icon, title, description }, index) => (
               <Reveal key={title} delay={index * 0.08} className="h-full">
-                <div className="group flex h-full flex-col rounded-sm border border-[#E8E7DF] bg-[#FCFBF8] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#54745A]/60 hover:shadow-[0_12px_28px_-20px_rgba(32,40,32,0.3)]">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#E8E7DF] bg-[#F6F5F0] text-[#54745A] transition-colors duration-300 group-hover:bg-[#54745A] group-hover:text-[#F6F5F0]">
+                <div className="group flex h-full flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#C00425]/60 hover:shadow-[0_12px_28px_-20px_rgba(32,40,32,0.3)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--bg)] text-[var(--brand)] transition-colors duration-300 group-hover:bg-[#C00425] group-hover:text-[#FFFFFF]">
                     <Icon size={20} strokeWidth={1.75} />
                   </div>
-                  <h3 className="mt-5 text-base font-bold text-[#202820]">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#434D44]">{description}</p>
+                  <h3 className="mt-5 text-base font-bold text-[var(--ink)]">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">{description}</p>
                   <div className="mt-auto pt-5">
-                    <span className="block h-[1px] w-0 bg-[#54745A] transition-all duration-300 group-hover:w-full" />
+                    <span className="block h-[1px] w-0 bg-[#C00425] transition-all duration-300 group-hover:w-full" />
                   </div>
                 </div>
               </Reveal>
@@ -357,26 +368,26 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="border-b border-[#E8E7DF] bg-[#EFEEE8] py-14 sm:py-20">
+      <section id="how-it-works" className="scroll-mt-24 border-b border-[var(--border)] bg-[var(--surface-muted)] py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand)]">
               Workflow
             </p>
-            <h2 className="mt-2 text-3xl font-bold text-[#202820]">
+            <h2 className="mt-2 text-3xl font-bold text-[var(--ink)]">
               How Maya Works
             </h2>
           </Reveal>
 
           <div className="relative mt-12">
             {/* Animated horizontal connector line on desktop */}
-            <div className="pointer-events-none absolute top-[22px] right-12 left-12 hidden h-[1px] bg-[#D5D3C8] md:block" aria-hidden="true">
+            <div className="pointer-events-none absolute top-[22px] right-12 left-12 hidden h-[1px] bg-[#C4C4C4] md:block" aria-hidden="true">
               <motion.div
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={{ duration: 1.0, delay: 0.15, ease: EASE }}
-                className="h-full origin-left bg-[#54745A]"
+                className="h-full origin-left bg-[#C00425]"
               />
             </div>
 
@@ -384,15 +395,15 @@ export default function LandingPage() {
               {STEPS.map(({ step, title, description }, index) => (
                 <Reveal key={step} delay={index * 0.14} className="h-full">
                   <div className="flex h-full flex-col">
-                    <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-sm border border-[#54745A] bg-[#FCFBF8] font-[Manrope] text-xs font-bold tracking-wider text-[#54745A]">
+                    <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-sm border border-[#C00425] bg-[var(--surface)] font-[Manrope] text-xs font-bold tracking-wider text-[var(--brand)]">
                       {step}
                     </div>
-                    <div className="flex-1 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] p-7 transition-colors duration-200 hover:border-[#54745A]/60">
-                      <span className="font-[Manrope] text-[11px] font-bold tracking-widest text-[#54745A]">
+                    <div className="flex-1 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] p-7 transition-colors duration-200 hover:border-[#C00425]/60">
+                      <span className="font-[Manrope] text-[11px] font-bold tracking-widest text-[var(--brand)]">
                         STEP {step}
                       </span>
-                      <h3 className="mt-2.5 text-lg font-bold text-[#202820]">{title}</h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#434D44]">{description}</p>
+                      <h3 className="mt-2.5 text-lg font-bold text-[var(--ink)]">{title}</h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-soft)]">{description}</p>
                     </div>
                   </div>
                 </Reveal>
@@ -403,18 +414,18 @@ export default function LandingPage() {
       </section>
 
       {/* Research Technology Section */}
-      <section id="research" className="border-b border-[#E8E7DF] py-14 sm:py-20">
+      <section id="research" className="scroll-mt-24 border-b border-[var(--border)] py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-24">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#54745A]">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--brand)]">
                   Research Foundation
                 </p>
-                <h2 className="mt-2 text-3xl font-bold text-[#202820]">
+                <h2 className="mt-2 text-3xl font-bold text-[var(--ink)]">
                   Transparent security by design
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#434D44]">
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">
                   Grounded in explainable machine learning research, every verdict is backed by reproducible feature attributions rather than post-hoc guesses.
                 </p>
               </div>
@@ -423,13 +434,13 @@ export default function LandingPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
               {RESEARCH_ITEMS.map(({ icon: Icon, title, description }, index) => (
                 <Reveal key={title} delay={index * 0.09} className="h-full">
-                  <div className="group flex h-full gap-4 rounded-sm border border-[#E8E7DF] bg-[#FCFBF8] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#54745A]/50">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[#F6F5F0] text-[#202820] transition-colors group-hover:bg-[#202820] group-hover:text-[#F6F5F0]">
+                  <div className="group flex h-full gap-4 rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C00425]/50">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[var(--bg)] text-[var(--ink)] transition-colors group-hover:bg-[#C00425] group-hover:text-[#FFFFFF]">
                       <Icon size={18} strokeWidth={1.75} />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#202820]">{title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#434D44]">{description}</p>
+                      <h3 className="text-sm font-bold text-[var(--ink)]">{title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">{description}</p>
                     </div>
                   </div>
                 </Reveal>
@@ -443,19 +454,19 @@ export default function LandingPage() {
       <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal y={0}>
-            <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-sm border border-[#D5D3C8] bg-[#FCFBF8] px-5 py-8 sm:flex-row sm:items-center sm:px-12 sm:py-12">
-              <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-1 bg-[#54745A]" />
+            <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-sm border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-8 sm:flex-row sm:items-center sm:px-12 sm:py-12">
+              <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-1 bg-[#C00425]" />
               <div>
-                <h2 className="text-xl font-bold text-[#202820] sm:text-3xl">
+                <h2 className="text-xl font-bold text-[var(--ink)] sm:text-3xl">
                   Ready to analyse a suspicious email?
                 </h2>
-                <p className="mt-2 text-sm text-[#434D44]">
+                <p className="mt-2 text-sm text-[var(--ink-soft)]">
                   Submit any message to inspect its phishing probability, risk score, and SHAP explanation.
                 </p>
               </div>
               <Link
                 to="/analyze"
-                className="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#54745A] px-6 py-3 text-sm font-medium text-[#F6F5F0] transition-colors hover:bg-[#3F5944] sm:w-auto"
+                className="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#C00425] px-6 py-3 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-[#5B0313] sm:w-auto"
               >
                 Start Analysis
                 <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
