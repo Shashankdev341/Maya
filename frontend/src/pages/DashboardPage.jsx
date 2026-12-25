@@ -29,7 +29,6 @@ import {
   fetchDashboardStats,
 } from '../api/client.js'
 import AppSidebar from '../components/AppSidebar.jsx'
-import BrandWatermark from '../components/BrandWatermark.jsx'
 import VerdictBadge from '../components/VerdictBadge.jsx'
 import AnalysisDetailModal from '../components/AnalysisDetailModal.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
@@ -163,11 +162,10 @@ export default function DashboardPage() {
     : []
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] md:flex-row">
-      <BrandWatermark offsetForSidebar />
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[var(--bg)] md:flex-row">
       <AppSidebar />
 
-      <main className="relative z-10 min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-6xl">
           {/* Header */}
           <div className="flex flex-col justify-between gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:gap-4 sm:pb-6">

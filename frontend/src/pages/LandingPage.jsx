@@ -15,8 +15,6 @@ import {
 } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
-import BrandWatermark from '../components/BrandWatermark.jsx'
-import IntroSplash, { hasSeenIntro } from '../components/IntroSplash.jsx'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -124,28 +122,18 @@ function Reveal({ children, delay = 0, y = 14, className = '' }) {
 
 export default function LandingPage() {
   const [signalIdx, setSignalIdx] = useState(0)
-  const [showIntro, setShowIntro] = useState(() => !hasSeenIntro())
 
   useEffect(() => {
-    const onReplay = () => setShowIntro(true)
-    window.addEventListener('maya:replay-intro', onReplay)
-    return () => window.removeEventListener('maya:replay-intro', onReplay)
-  }, [])
-
-  useEffect(() => {
-    if (showIntro) return
     const timer = setInterval(() => {
       setSignalIdx((prev) => (prev + 1) % INSPECTION_SIGNALS.length)
     }, 3200)
     return () => clearInterval(timer)
-  }, [showIntro])
+  }, [])
 
   const activeSignal = INSPECTION_SIGNALS[signalIdx]
 
   return (
-    <div id="top" className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <BrandWatermark />
-      <IntroSplash open={showIntro} onClose={() => setShowIntro(false)} />
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <Navbar />
 
       {/* Hero Section */}

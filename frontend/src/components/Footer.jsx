@@ -25,13 +25,6 @@ export default function Footer() {
           <a href="#research" className="transition-colors hover:text-[#FFFFFF]">
             About
           </a>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event('maya:replay-intro'))}
-            className="transition-colors hover:text-[#FFFFFF]"
-          >
-            Replay Intro
-          </button>
         </div>
       </div>
 
