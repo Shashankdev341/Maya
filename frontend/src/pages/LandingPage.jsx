@@ -338,16 +338,16 @@ export default function LandingPage() {
             </p>
           </Reveal>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-4">
             {FEATURES.map(({ icon: Icon, title, description }, index) => (
-              <Reveal key={title} delay={index * 0.08} className="h-full">
-                <div className="group flex h-full flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#C00425]/60 hover:shadow-[0_12px_28px_-20px_rgba(32,40,32,0.3)]">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--bg)] text-[var(--brand)] transition-colors duration-300 group-hover:bg-[#C00425] group-hover:text-[#FFFFFF]">
-                    <Icon size={20} strokeWidth={1.75} />
+              <Reveal key={title} delay={index * 0.08} className="h-full min-w-0">
+                <div className="group flex h-full min-w-0 flex-col rounded-sm border border-[var(--border)] bg-[var(--surface)] p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#C00425]/60 hover:shadow-[0_12px_28px_-20px_rgba(32,40,32,0.3)] sm:p-6">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[var(--border)] bg-[var(--bg)] text-[var(--brand)] transition-colors duration-300 group-hover:bg-[#C00425] group-hover:text-[#FFFFFF] sm:h-10 sm:w-10">
+                    <Icon size={16} strokeWidth={1.75} className="sm:h-5 sm:w-5" />
                   </div>
-                  <h3 className="mt-5 text-base font-bold text-[var(--ink)]">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">{description}</p>
-                  <div className="mt-auto pt-5">
+                  <h3 className="mt-3 break-words text-xs font-bold leading-snug text-[var(--ink)] sm:mt-5 sm:text-base">{title}</h3>
+                  <p className="mt-1.5 break-words text-[11px] leading-snug text-[var(--ink-soft)] sm:mt-2 sm:text-sm sm:leading-relaxed">{description}</p>
+                  <div className="mt-auto pt-3 sm:pt-5">
                     <span className="block h-[1px] w-0 bg-[#C00425] transition-all duration-300 group-hover:w-full" />
                   </div>
                 </div>
@@ -421,16 +421,16 @@ export default function LandingPage() {
               </div>
             </Reveal>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:col-span-8">
               {RESEARCH_ITEMS.map(({ icon: Icon, title, description }, index) => (
-                <Reveal key={title} delay={index * 0.09} className="h-full">
-                  <div className="group flex h-full gap-4 rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C00425]/50">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[var(--bg)] text-[var(--ink)] transition-colors group-hover:bg-[#C00425] group-hover:text-[#FFFFFF]">
-                      <Icon size={18} strokeWidth={1.75} />
+                <Reveal key={title} delay={index * 0.09} className="h-full min-w-0">
+                  <div className="group flex h-full min-w-0 flex-col gap-2.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C00425]/50 sm:flex-row sm:gap-4 sm:p-5">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--bg)] text-[var(--ink)] transition-colors group-hover:bg-[#C00425] group-hover:text-[#FFFFFF] sm:h-9 sm:w-9">
+                      <Icon size={16} strokeWidth={1.75} className="sm:h-[18px] sm:w-[18px]" />
                     </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--ink)]">{title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">{description}</p>
+                    <div className="min-w-0">
+                      <h3 className="break-words text-xs font-bold leading-snug text-[var(--ink)] sm:text-sm">{title}</h3>
+                      <p className="mt-1 break-words text-[11px] leading-snug text-[var(--ink-soft)] sm:mt-1.5 sm:text-sm sm:leading-relaxed">{description}</p>
                     </div>
                   </div>
                 </Reveal>
